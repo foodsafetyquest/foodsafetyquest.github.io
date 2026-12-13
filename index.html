@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Safety Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+/* Layout: simple header with XP pill; home = hero + lesson grid + games; lesson = sidebar + one reading column (video, points, game, quiz); phone = bottom tabs.
+   Colour: fresh kitchen white, one leaf-green accent, chopping-board colours as soft lesson tints. */
+:root{
+  --bg:#F5F7F6; --surface:#FFFFFF; --soft:#EEF2F0; --ink:#1D2A26; --muted:#62716B; --line:#E1E7E4;
+  --accent:#1E9A60; --accent-ink:#FFFFFF; --accent-soft:#E2F4EA;
+  --danger:#D9483A; --danger-soft:#FCE7E3; --gold:#B87C05; --gold-soft:#FFF2D2;
+  --b-red:#E5484D; --b-yellow:#E0A100; --b-blue:#3B7BE8; --b-green:#22A35A; --b-brown:#9A6B43; --b-white:#7A8A84;
+  --font-display:"Nunito","Segoe UI",system-ui,sans-serif;
+  --font-body:"Nunito Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111816; --surface:#18211E; --soft:#212C28; --ink:#E8F0EC; --muted:#9DAEA7; --line:#2B3833;
+  --accent:#3DCC88; --accent-ink:#062616; --accent-soft:#163527;
+  --danger:#F27A66; --danger-soft:#3B1D18; --gold:#F0C14B; --gold-soft:#3A3016;
+  --b-white:#B5C1BC; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111816; --surface:#18211E; --soft:#212C28; --ink:#E8F0EC; --muted:#9DAEA7; --line:#2B3833;
+  --accent:#3DCC88; --accent-ink:#062616; --accent-soft:#163527;
+  --danger:#F27A66; --danger-soft:#3B1D18; --gold:#F0C14B; --gold-soft:#3A3016;
+  --b-white:#B5C1BC; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+[data-go]{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1140px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:900;font-size:1.2rem;white-space:nowrap}
+.brand .logo{width:34px;height:34px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.brand .logo svg{width:20px;height:20px}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700;color:var(--muted)}
+.nav a:hover{color:var(--ink);background:var(--soft)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.xp-pill{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--soft);text-decoration:none;min-width:0}
+.xp-pill .star{width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center;flex:none}
+.xp-pill .star svg{width:17px;height:17px}
+.xp-pill .txt{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.xp-pill b{font-family:var(--font-display);font-size:.95rem}
+.xp-pill small{font-size:.72rem;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--accent);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.xp-pill .bar{width:70px;background:var(--line)}
+
+.tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;text-decoration:none;font-size:.76rem;font-weight:700;color:var(--muted)}
+.tabbar a[aria-current="page"]{color:var(--accent)}
+.tabbar svg{width:23px;height:23px}
+
+/* Shell */
+.shell{max-width:1140px;margin:0 auto;padding-block:32px 72px}
+.shell.with-side{display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px;align-items:start}
+#side{display:none}
+.with-side #side{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + 80px)}
+.side-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.side-list a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:12px;text-decoration:none;font-size:.92rem;font-weight:600;color:var(--muted);line-height:1.3}
+.side-list a:hover{background:var(--soft);color:var(--ink)}
+.side-list a[aria-current="page"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.side-list .tick{margin-left:auto;color:var(--gold);flex:none}
+.jump{display:none}
+
+/* Lesson icon tile */
+.ico{--c:var(--b-green);width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--c);
+  background:color-mix(in srgb,var(--c) 15%,var(--surface))}
+.ico svg{width:24px;height:24px}
+.ico.sm{width:30px;height:30px;border-radius:9px}
+.ico.sm svg{width:17px;height:17px}
+.ico.lg{width:64px;height:64px;border-radius:20px}
+.ico.lg svg{width:32px;height:32px}
+.c-red{--c:var(--b-red)} .c-yellow{--c:var(--b-yellow)} .c-blue{--c:var(--b-blue)} .c-green{--c:var(--b-green)} .c-brown{--c:var(--b-brown)} .c-white{--c:var(--b-white)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px;border:0;cursor:pointer;
+  font-family:var(--font-display);font-weight:800;font-size:1rem;text-decoration:none;background:var(--accent);color:var(--accent-ink);transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.06)} .btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--muted)}
+.btn.done{background:var(--accent-soft);color:var(--accent);cursor:default}
+.btn.warn{background:var(--danger-soft);color:var(--danger)}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px}
+.status{font-size:.85rem;font-weight:700;color:var(--muted)}
+.status.ok{color:var(--accent)} .status.star{color:var(--gold)}
+
+/* Home */
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero-copy{display:flex;flex-direction:column;gap:16px}
+.hero h1{font-size:clamp(2.2rem,5.4vw,3.5rem);font-weight:900;letter-spacing:-.01em}
+.hero h1 span{color:var(--accent)}
+.hero .lead{font-size:1.12rem;color:var(--muted);max-width:52ch}
+.prog{background:var(--soft);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.prog .big{font-family:var(--font-display);font-weight:900;font-size:2.6rem;line-height:1}
+.prog .big small{font-size:1rem;color:var(--muted);font-weight:700}
+.prog .row{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;font-weight:700}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:48px 0 16px}
+.section-head h2{font-size:1.65rem;font-weight:900}
+.section-head p{color:var(--muted);font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);text-decoration:none;
+  transition:transform .15s,border-color .15s;min-width:0}
+.tile:hover{transform:translateY(-2px);border-color:var(--accent)}
+.tile.locked{background:var(--soft);border-style:dashed}
+.tile.locked h3,.tile.locked .ico{opacity:.6}
+.tile.locked .ico{background:var(--surface);color:var(--muted)}
+.side-list .ico svg rect,.tile.locked .ico svg rect{fill:none}
+.tile .body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tile .n{font-size:.78rem;font-weight:700;color:var(--muted)}
+.tile h3{font-size:1.05rem;font-weight:800}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.game-tile{display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:20px;background:var(--soft);text-decoration:none}
+.game-tile:hover{background:var(--accent-soft)}
+.game-tile b{font-family:var(--font-display);font-size:1.1rem;font-weight:900}
+.game-tile span{font-size:.9rem;color:var(--muted)}
+.game-tile.big{background:var(--accent);color:var(--accent-ink)}
+.game-tile.big span{color:inherit;opacity:.85}
+.game-tile.big:hover{filter:brightness(1.06)}
+
+/* Lesson */
+.topic{display:flex;flex-direction:column;gap:24px;min-width:0;max-width:780px}
+.topic-head{display:flex;flex-direction:column;gap:12px}
+.topic-head .row{display:flex;align-items:center;gap:14px}
+.topic h1{font-size:clamp(1.9rem,4.6vw,2.7rem);font-weight:900}
+.topic .en{font-size:.95rem;color:var(--muted);font-weight:600;margin-top:-6px}
+.topic .lead{font-size:1.14rem;max-width:62ch}
+.video{display:flex;flex-direction:column;gap:12px}
+.vframe{position:relative;width:100%;border-radius:20px;overflow:hidden;background:#000;border:0}
+.vframe.v{max-width:340px;aspect-ratio:9/16;margin:0 auto}
+.vframe.h{aspect-ratio:16/9}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vlist{display:flex;flex-wrap:wrap;gap:8px}
+.vlist button{padding:8px 14px;border-radius:999px;border:0;cursor:pointer;background:var(--soft);font-weight:700;font-size:.88rem}
+.vlist button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.vsoon{display:flex;align-items:center;gap:16px;padding:20px;border-radius:20px;border:2px dashed var(--line);color:var(--muted)}
+.play{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--muted)}
+.play svg{width:22px;height:22px;margin-left:3px}
+.vlink{display:flex;align-items:center;gap:16px;padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--line);text-decoration:none}
+.vlink:hover{border-color:var(--accent)}
+.vlink .play{background:var(--danger);color:#fff}
+.vlink b{font-family:var(--font-display);font-size:1.05rem}
+.points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.points li{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.points .chk{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-top:1px}
+.points .chk svg{width:14px;height:14px}
+.points b{display:block;font-family:var(--font-display);font-weight:800;font-size:1.04rem}
+.points p{color:var(--muted)}
+.fact{display:flex;gap:14px;align-items:flex-start;background:var(--gold-soft);border-radius:18px;padding:18px}
+.fact .eyebrow{color:var(--gold);display:block;margin-bottom:2px}
+.fact svg{width:26px;height:26px;flex:none;color:var(--gold);margin-top:2px}
+.block{background:var(--surface);border-radius:24px;padding:24px;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px;min-width:0}
+.block-head{display:flex;flex-direction:column;gap:2px}
+.block-head h2{font-size:1.4rem;font-weight:900}
+.block-head p{color:var(--muted);font-size:.95rem}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pager a{flex:1 1 220px;display:flex;flex-direction:column;padding:14px 18px;border-radius:18px;text-decoration:none;background:var(--soft)}
+.pager a:hover{background:var(--accent-soft)}
+.pager a.next{text-align:right}
+.pager small{color:var(--muted);font-weight:700}
+.pager b{font-family:var(--font-display);font-weight:800}
+
+/* Video gate */
+.vprog{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:var(--soft);font-size:.92rem;font-weight:700;color:var(--muted)}
+.vprog.done{background:var(--accent-soft);color:var(--accent)}
+.vprog .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.lock-note{display:flex;align-items:center;gap:16px;padding:22px;border-radius:24px;border:2px dashed var(--line);color:var(--muted)}
+.lock-note .lk{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--soft);flex:none}
+.lock-note .lk svg{width:22px;height:22px}
+.lock-note b{display:block;color:var(--ink);font-family:var(--font-display);font-size:1.1rem}
+.acts{display:flex;flex-direction:column;gap:24px}
+.acts.opened{animation:pop .4s ease-out}
+
+/* Quiz */
+.q{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
+.q:first-child{border-top:0;padding-top:0}
+.q-n{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.q-t{font-weight:700;font-size:1.08rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:14px;border:0;cursor:pointer;background:var(--soft);min-width:0;transition:box-shadow .12s}
+.opt:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
+.opt:disabled{cursor:default}
+.opt .key{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--surface);font-weight:800;font-size:.85rem}
+.opt.is-right{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.opt.is-right .key{background:var(--accent);color:var(--accent-ink)}
+.opt.is-wrong{background:var(--danger-soft);box-shadow:inset 0 0 0 2px var(--danger)}
+.opt.is-wrong .key{background:var(--danger);color:#fff}
+.opt.dim{opacity:.5}
+.explain{font-size:.95rem;padding:10px 14px;border-radius:12px;background:var(--soft)}
+.explain.ok b{color:var(--accent)} .explain.no b{color:var(--danger)}
+.result{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;border-radius:18px;background:var(--accent-soft)}
+.result.fail{background:var(--soft)}
+.result .score{font-family:var(--font-display);font-weight:900;font-size:2rem;line-height:1}
+.result p{flex:1 1 220px}
+
+/* Games */
+.g-status{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;font-weight:700;color:var(--muted)}
+.g-prompt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 16px;border-radius:18px;background:var(--soft)}
+.g-prompt b{font-family:var(--font-display);font-size:1.45rem;font-weight:900;text-wrap:balance}
+.g-prompt .temp{font-family:var(--font-display);font-size:2.8rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.g-prompt .temp.hot{color:var(--danger)} .g-prompt .temp.cold{color:var(--b-blue)}
+.g-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g-choices.two{grid-template-columns:1fr 1fr}
+.g-choice{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:0;cursor:pointer;background:var(--surface);text-align:left;box-shadow:inset 0 0 0 1.5px var(--line);min-width:0}
+.g-choice:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
+.g-choice:disabled{cursor:default}
+.g-choice small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3}
+.g-choice strong{display:block;font-size:.95rem}
+.g-choice.big{justify-content:center;padding:18px;font-size:1.15rem;font-weight:900;font-family:var(--font-display)}
+.g-choice.is-right{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.g-choice.is-wrong{background:var(--danger-soft);box-shadow:inset 0 0 0 2px var(--danger)}
+.swatch{width:26px;height:20px;border-radius:6px;background:var(--c);flex:none}
+.c-white .swatch,.swatch.c-white{background:#FFFFFF;box-shadow:inset 0 0 0 1.5px var(--line)}
+.order-zone{display:flex;flex-direction:column;gap:6px;min-height:52px;padding:10px;border-radius:16px;background:var(--soft);list-style:none;margin:0}
+.order-zone li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);font-weight:700;animation:pop .25s ease-out}
+.order-zone li .k{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-size:.8rem;flex:none}
+.order-zone .empty{color:var(--muted);font-weight:600;padding:6px 4px;background:none;animation:none}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{padding:10px 16px;border-radius:999px;border:0;cursor:pointer;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700}
+.pool button:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}
+
+/* Challenge */
+.narrow{max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.timer{height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--accent);width:100%;transition:width .25s linear}
+.timer.low i{background:var(--danger)}
+.big-score{font-family:var(--font-display);font-weight:900;font-size:clamp(3.2rem,11vw,5rem);line-height:1}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+/* Badges */
+.ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.rung{padding:12px;border-radius:14px;background:var(--soft);display:flex;flex-direction:column;gap:2px;min-width:0}
+.rung b{font-size:.92rem;line-height:1.2}
+.rung span{font-size:.8rem;color:var(--muted);font-weight:700}
+.rung.on{background:var(--accent-soft)} .rung.now{background:var(--accent);color:var(--accent-ink)} .rung.now span{color:inherit;opacity:.85}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 12px;border-radius:20px;background:var(--surface);border:1px solid var(--line);text-decoration:none}
+.badge .ico{width:62px;height:62px;border-radius:50%}
+.badge .ico svg{width:28px;height:28px}
+.badge.locked .ico{background:var(--soft);color:var(--muted);opacity:.7}
+.badge b{font-family:var(--font-display);font-size:.98rem;line-height:1.2}
+.badge small{color:var(--muted);font-size:.8rem;line-height:1.3}
+.badge.locked b{color:var(--muted)}
+.cert{border-radius:24px;padding:36px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;background:var(--surface);
+  box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 9px var(--surface),inset 0 0 0 10px var(--gold)}
+.cert h2{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:900}
+.cert .who{font-family:var(--font-display);font-weight:900;font-size:clamp(1.5rem,4.5vw,2.4rem);color:var(--accent);border-bottom:2px solid var(--line);padding:0 16px 4px}
+.cert.locked{box-shadow:none;border:2px dashed var(--line);background:var(--soft)}
+.field{display:flex;flex-direction:column;gap:6px;max-width:360px;width:100%;text-align:left}
+.field label{font-weight:700;font-size:.9rem}
+.field input{padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface)}
+
+/* Toasts */
+.btn.yt{background:#E62117;color:#fff}
+.yt-ico{width:20px;height:20px;flex:none}
+.subrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:var(--soft);font-size:.92rem;font-weight:700;color:var(--muted)}
+.subrow b{color:var(--ink)}
+#toasts{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{padding:11px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-family:var(--font-display);animation:toast .35s cubic-bezier(.2,.9,.3,1.3)}
+.toast.xp{background:var(--accent);color:var(--accent-ink)} .toast.badge{background:var(--gold);color:#1E1704}
+@keyframes toast{from{transform:translateY(12px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+
+@media (max-width:959px){
+  .shell.with-side{display:block}
+  .with-side #side{display:none}
+  .jump{display:flex;flex-direction:column;gap:6px}
+  .jump select{width:100%;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:700}
+}
+@media (max-width:760px){
+  .nav{display:none}
+  .tabbar{display:flex}
+  .shell{padding-block:20px calc(92px + env(safe-area-inset-bottom,0px))}
+  #toasts{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  .xp-pill{margin-left:auto}
+  .hero{grid-template-columns:1fr;border-radius:22px}
+  .opts{grid-template-columns:1fr}
+  .g-choices{grid-template-columns:1fr 1fr}
+  .ladder{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:420px){ .brand span{display:none} .xp-pill .bar{width:50px} }
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="https://accounts.google.com/gsi/client" async></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in gutter">
+    <a class="brand" tabindex="0" role="link" data-go="home" aria-label="Food Safety Quest, simula">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+      <span>Food Safety Quest</span>
+    </a>
+    <nav class="nav" aria-label="Pangunahing menu">
+      <a tabindex="0" role="link" data-go="home" data-nav="home">Simula</a>
+      <a tabindex="0" role="link" data-go="topic-intro" data-nav="topic" id="nav-learn">Mga Aralin</a>
+      <a tabindex="0" role="link" data-go="challenge" data-nav="challenge">Hamon</a>
+      <a tabindex="0" role="link" data-go="badges" data-nav="badges">Badges</a>
+    </nav>
+    <a class="xp-pill" tabindex="0" role="link" data-go="badges" aria-label="Ang iyong level at XP">
+      <span class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></span>
+      <span class="txt"><b class="num" id="m-xp">0 XP</b><small id="m-lvl">Baguhan sa Kusina</small></span>
+      <span class="bar" aria-hidden="true"><i id="m-bar"></i></span>
+    </a>
+  </div>
+</header>
+
+<div class="shell gutter" id="shell">
+  <aside id="side" aria-label="Mga aralin"></aside>
+  <main id="app"></main>
+</div>
+
+<nav class="tabbar" aria-label="Pangunahing menu">
+  <a tabindex="0" role="link" data-go="home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Simula</a>
+  <a tabindex="0" role="link" data-go="topic-intro" data-nav="topic" id="tab-learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h14"/></svg>Aralin</a>
+  <a tabindex="0" role="link" data-go="challenge" data-nav="challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Hamon</a>
+  <a tabindex="0" role="link" data-go="badges" data-nav="badges"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="15" r="6"/><path d="M8 3l4 6 4-6"/></svg>Badges</a>
+</nav>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   MGA VIDEO — dito idadagdag ang mga video ng bawat aralin.
+   1. I-upload ang video sa YouTube (Public o Unlisted; huwag Private).
+   2. I-paste ang YouTube link sa tamang aralin. Puwedeng higit sa isang video.
+   Halimbawa:
+     intro: [ {title:"Ep 1: Ano ba talaga ang Food Safety?", link:"https://youtube.com/shorts/XXXXXXXXXXX"} ],
+   Patayo (9:16) ang default. Para sa pahalang na video, idagdag ang  pahalang:true
+   Kapag may video ang aralin, kailangan itong mapanood (90%) bago mabuksan ang mga gawain.
+   ===================================================================== */
+const VIDEOS = {
+  intro:[ {title:"Aralin 1: Panimula sa Kaligtasan ng Pagkain", link:"https://youtu.be/DDepPz8xZ1Y"} ],
+  hazards:[ {title:"Aralin 2: Mga Panganib sa Pagkain", link:"https://youtu.be/uHgtajpDwc4"} ],
+  cross:[ {title:"Aralin 3: Cross Contamination", link:"https://youtu.be/CCtQe6Cpik8"} ],
+  illness:[ {title:"Aralin 4: Sakit Mula sa Pagkain (Foodborne Illness)", link:"https://youtu.be/nNKy2uspJHA"} ],
+  highrisk:[ {title:"Aralin 5: Mga High-Risk na Pagkain", link:"https://youtu.be/8dk5-MOlB2Y"} ],
+  temp:[ {title:"Aralin 6: Kontrol sa Oras at Temperatura", link:"https://youtu.be/cj4oZyCoPDI"} ],
+  hygiene:[ {title:"Aralin 7: Personal Hygiene", link:"https://youtu.be/O_5ChIIvDqw"} ],
+  premises:[ {title:"Aralin 8: Malinis at Maayos na Kusina (Lugar at Kagamitan)", link:"https://youtu.be/bVgiUkqcPnQ"} ],
+  cleaning:[ {title:"Aralin 9: Paglilinis at Pag-sanitize", link:"https://youtu.be/6oYIVM87_UQ"} ],
+  kitchen:[ {title:"Aralin 10: Kaligtasan sa Kusina", link:"https://youtu.be/HuyWOLnpfbA"} ],
+  training:[ {title:"Aralin 11: Edukasyon at Pagsasanay sa Food Safety", link:"https://youtu.be/J3-HuFAdhSI"} ],
+  flow:[ {title:"Aralin 12: Ang Daloy ng Pagkain", link:"https://youtu.be/UqtdDxLVMuk"} ],
+  law:[ {title:"Aralin 13: Batas sa Food Safety at HACCP", link:"https://youtu.be/9FgiIIWoSlM"} ]
+};
+const EMBED_VIDEOS = true; /* true sa bersiyon para sa Google Sites */
+
+/* YouTube channel: ?sub_confirmation=1 = lalabas agad ang "Subscribe?" na tanong sa YouTube */
+const YT_CHANNEL = "https://www.youtube.com/@SirCoco_18?sub_confirmation=1";
+const YT_ICO = '<svg class="yt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8z"/><path fill="#E62117" d="M9.7 15.1l5.8-3.1-5.8-3.1z"/></svg>';
+const subBtn = (label, extra) => `<a class="btn yt" href="${YT_CHANNEL}" target="_blank" rel="noopener"${extra||""}>${YT_ICO}${label}</a>`;
+
+/* ---------- Nilalaman ---------- */
+const ICONS = {
+  intro:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  hazards:'<path d="M12 3.5L21.5 20h-19z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+  cross:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>',
+  illness:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  highrisk:'<path d="M12 3c-3.9 0-7 6-7 11a7 7 0 0 0 14 0c0-5-3.1-11-7-11z"/>',
+  temp:'<path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+  hygiene:'<path d="M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+  premises:'<path d="M3 10l9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',
+  cleaning:'<path d="M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/><path d="M18 14l.9 2.1 2.1.9-2.1.9L18 20l-.9-2.1-2.1-.9 2.1-.9z"/>',
+  kitchen:'<path d="M12 2.5c2 3.5 6 6 6 11.5a6 6 0 0 1-12 0c0-3 1.5-5 3-6 .2 2 1 3 2.2 3.4C11 8.5 11 5.5 12 2.5z"/>',
+  training:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v5"/>',
+  flow:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/>',
+  law:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/>',
+  star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>'
+};
+const TOPICS = [
+{id:"intro",title:"Panimula sa Kaligtasan ng Pagkain",en:"Introduction to Food Safety",badge:"Unang Shift",
+ summary:"Ang food safety o kaligtasan ng pagkain ay lahat ng ginagawa natin para hindi makapagdulot ng sakit o pinsala ang pagkain, mula sa bukid hanggang sa hapag.",
+ points:[
+  ["Ano ito","Paghawak, paghahanda, at pag-iimbak ng pagkain sa paraang iniiwasan ang sakit at pinsala mula rito."],
+  ["Mula bukid hanggang hapag","May papel ang magsasaka, tagahatid, supplier, kusinero, at server. Isang mahinang bahagi lang, puwede nang maging delikado ang pagkain."],
+  ["Bakit mahalaga","Ang hindi ligtas na pagkain ay puwedeng magdulot ng malubhang sakit o kamatayan. Puwede rin itong magpasara ng negosyo dahil sa nawalang customer, multa, at kaso."],
+  ["Hindi sapat ang itsura","Puwedeng mukhang maayos, mabango, at masarap ang pagkain pero may mapanganib na bacteria pa rin. Hindi malalaman sa itsura kung ligtas ito."],
+  ["Ang papel mo","Sundin ang tamang proseso palagi, panatilihing malinis ang sarili at lugar ng trabaho, at magsalita kapag may mali."],
+  ["Limang susi","Panatilihing malinis, ihiwalay ang hilaw sa luto, lutuin nang husto, panatilihin sa ligtas na temperatura, at gumamit ng ligtas na tubig at sangkap."]],
+ fact:"Ayon sa World Health Organization, mga 600 milyong tao, halos 1 sa bawat 10 sa buong mundo, ang nagkakasakit dahil sa kontaminadong pagkain bawat taon.",
+ quiz:[
+  {q:"Ang pangunahing layunin ng food safety ay:",o:["Pagandahin ang itsura ng pagkain","Iwasan ang sakit at pinsala mula sa pagkain","Pababain ang gastos sa pagkain","Pabilisin ang serbisyo"],a:1,e:"Mahalaga ang itsura, gastos, at bilis, pero ang food safety ay tungkol sa pagprotekta sa mga kumakain."},
+  {q:"Mukhang maayos at mabango ang isang ulam. Ibig sabihin:",o:["Siguradong ligtas ito","Puwedeng may mapanganib na bacteria pa rin","Tama ang pagkakaluto nito","Puwede itong itago nang mas matagal"],a:1,e:"Karamihan sa mapanganib na bacteria ay hindi nagbabago ng itsura, amoy, o lasa ng pagkain."},
+  {q:"Sino ang responsable sa food safety?",o:["Ang head chef lang","Ang health inspector lang","Lahat ng humahawak ng pagkain, mula bukid hanggang hapag","Ang customer lang"],a:2,e:"Lahat ng nasa food chain ay may pananagutan."}]},
+{id:"hazards",title:"Mga Panganib sa Pagkain",en:"Food Hazards",badge:"Hazard Hunter",
+ summary:"Ang hazard ay anumang bagay sa pagkain na puwedeng makasama. May tatlong uri: biological, chemical, at physical. Kailangan din ng espesyal na ingat sa allergens.",
+ points:[
+  ["Biological","Mga buhay na organismo at ang lason nila: bacteria, virus, parasite, at amag. Halimbawa ang Salmonella at Norovirus. Sila ang sanhi ng karamihan ng sakit mula sa pagkain."],
+  ["Chemical","Panlinis, pestisidyo, lason sa peste, at metal mula sa sirang lutuan. Lagyan ng label ang kemikal at ilayo sa pagkain."],
+  ["Physical","Mga bagay na hindi dapat nasa pagkain: buhok, bubog, piraso ng metal, buto, alahas, at plastik. Puwedeng magdulot ng pagkabulunan, sugat, o sirang ngipin."],
+  ["Allergens","Mga protina sa pagkain na nagdudulot ng reaksiyon sa ilang tao: mani, tree nuts, gatas, itlog, isda, shellfish, soy, trigo, at linga. Kahit kaunti, puwedeng ikamatay."],
+  ["Paano kontrolin","Bumili sa aprubadong supplier, suriin ang deliveries, ihiwalay ang kemikal, magsuot ng hairnet, at alamin ang allergens sa bawat ulam."]],
+ fact:"Hindi lahat ng panganib ay natatanggal sa pagluluto. Ang ilang lason ng bacteria, gaya ng gawa ng Staphylococcus aureus, ay hindi nasisira sa karaniwang init ng pagluluto.",
+ quiz:[
+  {q:"Ang buhok na nakita sa sabaw ay isang:",o:["Biological hazard","Chemical hazard","Physical hazard","Allergen"],a:2,e:"Ang mga bagay gaya ng buhok, bubog, at metal ay physical hazard."},
+  {q:"Naiwang sanitizer sa chopping board na dumikit sa pagkain ay isang:",o:["Physical hazard","Chemical hazard","Biological hazard","Ligtas na gawain"],a:1,e:"Ang panlinis na napunta sa pagkain ay chemical hazard. Banlawan at sundin ang nakasulat sa label."},
+  {q:"Ang Salmonella ay halimbawa ng:",o:["Biological hazard","Physical hazard","Chemical hazard","Allergen"],a:0,e:"Bacteria ang Salmonella, kaya biological hazard ito."}]},
+{id:"cross",title:"Cross Contamination",en:"Paglipat ng kontaminasyon",badge:"Hari ng Hiwalay",game:"boards",
+ summary:"Nangyayari ang cross contamination kapag lumipat ang panganib mula sa isang pagkain, surface, tao, o gamit papunta sa iba. Kadalasan, mula sa hilaw papunta sa handa nang kainin.",
+ points:[
+  ["Pagkain sa pagkain","Tumutulo ang katas ng hilaw na karne sa salad o lutong pagkain. Ilagay ang hilaw sa ilalim ng luto at handa nang kainin sa ref."],
+  ["Kamay sa pagkain","Humawak ng hilaw na manok tapos naghain ng tinapay nang hindi naghugas. Maghugas ng kamay sa pagitan ng bawat gawain."],
+  ["Gamit sa pagkain","Iisang kutsilyo o chopping board para sa hilaw na karne at gulay. Linisin at i-sanitize bago gamitin ulit, o gumamit ng hiwalay na gamit."],
+  ["Color-coded na chopping board","Sa maraming kusina: pula sa hilaw na karne, dilaw sa hilaw na manok, asul sa hilaw na seafood, berde sa prutas at gulay, brown sa lutong karne, at puti sa dairy at tinapay."],
+  ["Allergen cross contact","Ihanda nang hiwalay ang order na walang allergen, gamit ang malinis na kubyertos, board, at surface."]],
+ fact:"Hindi inirerekomendang hugasan ang hilaw na manok. Tumatalsik ang tubig na may bacteria sa lababo, mesa, at kalapit na pagkain. Ang tamang pagluluto lang ang pumapatay sa kanila.",
+ quiz:[
+  {q:"Saan dapat ilagay ang hilaw na karne sa ref?",o:["Pinakaitaas na shelf","Pinakaibabang shelf, sa ilalim ng handa nang kainin","Katabi ng salad","Sa pinto ng ref"],a:1,e:"Sa ibaba, para hindi tumulo ang katas sa ibang pagkain."},
+  {q:"Kakahiwa mo lang ng hilaw na manok. Susunod kang maghihiwa ng kamatis. Dapat mong:",o:["Punasan lang ng basahan ang board","Gumamit ng malinis at sanitized na berdeng board","Baligtarin ang board","Banlawan ng malamig na tubig"],a:1,e:"Gumamit ng hiwalay na malinis na board, o hugasan, banlawan, at i-sanitize ang una."},
+  {q:"Alin ang cross contamination?",o:["Pagluto ng manok hanggang 75°C","Iisang sipit para sa hilaw at lutong karne","Paglagay ng label sa lalagyan","Paghugas ng kamay nang 20 segundo"],a:1,e:"Dinadala ng sipit ang bacteria mula sa hilaw diretso sa luto."}]},
+{id:"illness",title:"Sakit Mula sa Pagkain",en:"Illness from Food",badge:"Germ Detective",
+ summary:"Ang foodborne illness ay sakit na nakukuha sa pagkain ng kontaminadong pagkain. Puwedeng lumabas ang sintomas sa loob ng ilang oras o pagkalipas ng ilang araw.",
+ points:[
+  ["Karaniwang sintomas","Pagduduwal, pagsusuka, pagtatae, pananakit ng tiyan, at lagnat. Sa malalang kaso, dehydration, sira sa bato (kidney), o kamatayan."],
+  ["Infection at intoxication","Infection: buhay na mikrobyo na dumarami sa loob ng katawan, gaya ng Salmonella. Intoxication: lason na nasa pagkain na, gaya ng gawa ng Staphylococcus aureus."],
+  ["Mga karaniwang salarin","Salmonella (itlog, manok), E. coli (kulang sa lutong baka, hilaw na gulay), Norovirus (maysakit na food handler, shellfish), Bacillus cereus (kaning naiwan sa labas), Listeria (deli meat, malambot na keso)."],
+  ["Pinakananganganib","Maliliit na bata, matatanda, buntis, at mga taong mahina ang resistensya."],
+  ["Pigilan ang pagkalat","Ang food handler na nagsusuka o nagtatae ay hindi dapat humawak ng pagkain at dapat mag-report sa supervisor."]],
+ fact:"Kayang dumami ng Listeria kahit nasa loob ng ref. Kaya mahigpit ang use-by date ng malamig na pagkaing handa nang kainin.",
+ quiz:[
+  {q:"Ang kaning naiwan sa labas magdamag ay iniuugnay sa:",o:["Bacillus cereus","Listeria","Norovirus","Hepatitis A"],a:0,e:"Nakaliligtas sa pagluluto ang spores ng Bacillus cereus at dumarami ito sa kaning naiwang mainit-init."},
+  {q:"Sino ang mas nanganganib sa malubhang sakit mula sa pagkain?",o:["Malulusog na teenager","Mga buntis","Mga empleyado sa opisina","Mga atleta"],a:1,e:"Buntis, maliliit na bata, matatanda, at mahihina ang resistensya ang pinakananganganib."},
+  {q:"Nagtatae ang isang kusinero. Dapat siyang:",o:["Magtrabaho pero mag-gloves","Mag-report at lumayo muna sa paghawak ng pagkain","Sa kaha muna ng isang oras, saka magluto","Uminom ng tubig at magtrabaho pa rin"],a:1,e:"Madaling maipasa ng maysakit ang mikrobyo sa pagkain."}]},
+{id:"highrisk",title:"Mga High-Risk na Pagkain",en:"High Risk Food",badge:"Risk Spotter",
+ summary:"Mabilis dumami ang bacteria sa high-risk na pagkain. Kadalasan, basa-basa ito, mataas sa protina, at kinakain nang hindi na niluluto ulit.",
+ points:[
+  ["Mga halimbawa","Hilaw at lutong karne at manok, seafood, gatas at dairy, itlog at mga ulam na may itlog, lutong kanin at pasta, salad, hiniwang prutas, at mga ulam na may sarsa."],
+  ["Kailangan ng bacteria: FATTOM","Food (pagkain), Acidity (halos neutral), Temperature (mainit-init), Time (oras), Oxygen, at Moisture (halumigmig)."],
+  ["Low-risk na pagkain","Tuyo, maasim, matamis, o maalat gaya ng crackers, tuyong pasta, jam, at atsara. Puwede itong maging high-risk kapag naluto, nabuksan, o hinalo."],
+  ["Ingatan","Ilayo sa danger zone, takpan at lagyan ng label, at gamitin bago mag-expire."]],
+ fact:"Sa tamang kondisyon, may bacteria na dumodoble bawat 20 minuto. Ang isang cell ay puwedeng maging mahigit isang milyon sa loob ng mga 7 oras.",
+ quiz:[
+  {q:"Alin ang high-risk na pagkain?",o:["Tuyong crackers","Lutong manok","Hilaw na tuyong pasta","Asukal"],a:1,e:"Basa-basa, mataas sa protina, at handa nang kainin ang lutong manok."},
+  {q:"Sa FATTOM, ang M ay:",o:["Meat","Microbes","Moisture","Minutes"],a:2,e:"Kailangan ng bacteria ng moisture o halumigmig para dumami."},
+  {q:"Bakit high-risk ang lutong kanin?",o:["Napakaasim nito","Basa-basa ito at nakaliligtas ang spores sa pagluluto","Maraming asukal ito","Laging hilaw itong kinakain"],a:1,e:"Nakaliligtas ang spores sa pagluluto, tapos dumarami kapag naiwang mainit-init ang kanin."}]},
+{id:"temp",title:"Kontrol sa Oras at Temperatura",en:"Time and Temperature Control",badge:"Thermo Keeper",game:"danger",
+ summary:"Pinakamabilis dumami ang bacteria sa pagitan ng 5°C at 60°C, ang tinatawag na temperature danger zone. Kontrolin ang oras at temperatura sa bawat hakbang.",
+ points:[
+  ["Danger zone: 5°C hanggang 60°C","Panatilihin ang malamig na pagkain sa 5°C pababa, at ang mainit na pagkain sa 60°C pataas."],
+  ["Lutuin nang husto","Lutuin hanggang 75°C man lang ang core temperature. Sukatin gamit ang probe thermometer sa pinakamakapal na bahagi."],
+  ["Palamigin agad","Mula 60°C pababa sa 21°C sa loob ng 2 oras, tapos sa 5°C pababa sa loob ng sumunod na 4 na oras. Gumamit ng mababaw na lalagyan."],
+  ["Initin nang mabilis","Initin ang tira hanggang 75°C pataas nang mabilis, at isang beses lang."],
+  ["Ligtas na pag-thaw","Sa ref, sa ilalim ng malamig na umaagos na tubig, o sa microwave kung lulutuin agad. Huwag sa ibabaw ng mesa."],
+  ["2-oras / 4-oras na tuntunin","Wala pang 2 oras sa danger zone: gamitin o ilagay sa ref. 2 hanggang 4 na oras: gamitin na agad. Lampas 4 na oras: itapon."]],
+ fact:"Suriin palagi ang thermometer. Sa tubig na may yelo, dapat 0°C ang basa. Sa kumukulong tubig, mga 100°C.",
+ quiz:[
+  {q:"Ang temperature danger zone ay:",o:["0°C hanggang 40°C","5°C hanggang 60°C","10°C hanggang 75°C","−18°C hanggang 5°C"],a:1,e:"Sa pagitan ng 5°C at 60°C pinakamabilis dumami ang bacteria."},
+  {q:"Ang pinakamababang ligtas na core temperature sa pagluluto ay:",o:["50°C","60°C","75°C","100°C"],a:2,e:"Ang 75°C sa pinakamakapal na bahagi ay pumapatay sa karamihan ng mapanganib na bacteria."},
+  {q:"Naiwan sa mesa nang 5 oras ang lutong ulam. Dapat mong:",o:["Initin hanggang 75°C","Ilagay sa ref","Itapon","Ihain agad"],a:2,e:"Lampas 4 na oras sa danger zone, kailangan nang itapon. Hindi natatanggal ng pag-init ang ilang lason."}]},
+{id:"hygiene",title:"Personal na Kalinisan",en:"Personal Hygiene",badge:"Malinis na Kamay",
+ summary:"Ang tao ang isa sa pinakamalaking pinagmumulan ng kontaminasyon. Ang mabuting gawi ay naglalayo sa mikrobyo ng kamay, buhok, at katawan mula sa pagkain.",
+ points:[
+  ["Tamang paghugas ng kamay","Basain, sabunin, kuskusin nang 20 segundo man lang (likod ng kamay, pagitan ng daliri, ilalim ng kuko), banlawan, at patuyuin gamit ang paper towel."],
+  ["Kailan maghuhugas","Bago magtrabaho, pagkagaling sa CR, pagkahawak ng hilaw na pagkain, mukha, o buhok, pagkatapos kumain, manigarilyo, humawak ng basura o kemikal, at sa pagitan ng mga gawain."],
+  ["Tamang kasuotan","Malinis na uniporme o apron, nakatali at nakatakip na buhok, maikli at malinis na kuko, walang nail polish, at walang alahas maliban sa simpleng singsing."],
+  ["Sugat","Takpan ng matingkad na kulay na waterproof na bandage, at magsuot ng gloves sa ibabaw nito."],
+  ["Gloves","Hindi pamalit sa paghugas ng kamay ang gloves. Maghugas bago magsuot, at palitan sa pagitan ng mga gawain o kapag napunit."],
+  ["I-report ang sakit","Sabihin sa supervisor kung nagsusuka, nagtatae, nilalagnat, o naninilaw. Huwag humawak ng pagkain hanggang 48 oras matapos mawala ang sintomas."]],
+ fact:"Kadalasang asul ang bandage sa kusina dahil bihira ang pagkaing asul, kaya madaling makita kapag nahulog ito.",
+ quiz:[
+  {q:"Sa paghugas ng kamay, kuskusin gamit ang sabon nang hindi bababa sa:",o:["5 segundo","10 segundo","20 segundo","2 minuto"],a:2,e:"20 segundo man lang, sakop ang bawat bahagi ng kamay."},
+  {q:"Alin ang totoo tungkol sa gloves?",o:["Pamalit ito sa paghugas ng kamay","Palitan ito sa pagitan ng mga gawain","Hugasan at gamitin ulit","Para lang sa hilaw na karne"],a:1,e:"Nadudumihan din ang gloves. Palitan sa pagitan ng mga gawain at kapag napunit."},
+  {q:"Alin ang HINDI dapat isuot habang naghahanda ng pagkain?",o:["Hairnet","Malinis na apron","Pulseras","Waterproof na bandage sa sugat"],a:2,e:"Nagtatago ng mikrobyo ang alahas at puwedeng mahulog sa pagkain."}]},
+{id:"premises",title:"Lugar at Kagamitan",en:"Premises and Equipment",badge:"Pest Patrol",
+ summary:"Mas madali ang ligtas na paghawak ng pagkain kapag maayos ang disenyo ng kusina at alaga ang kagamitan. Nakatutulong din ito para hindi makapasok ang peste.",
+ points:[
+  ["Mga surface","Dapat makinis, matibay, hindi sumisipsip ng tubig, at madaling linisin ang sahig, pader, kisame, at mesa."],
+  ["Lababo para sa kamay","May sariling lababo na may maligamgam na tubig, sabon, at paper towel. Para sa paghugas ng kamay lang, at malapit sa lugar ng trabaho."],
+  ["Iisang direksiyon","Iisang direksiyon ang galaw ng pagkain: tanggapan, imbakan, paghahanda, pagluluto, at paghahain, para hindi magsalubong ang hilaw at luto."],
+  ["Ilaw, hangin, at tubig","Maliwanag para makita ang dumi, may bentilasyon para sa init at usok, at may malinis na tubig na maiinom."],
+  ["Kontrol sa peste","Takpan ang mga butas, lagyan ng screen ang bintana, takpan ang basurahan, at bantayan ang dumi ng daga, bakas ng kagat, at pugad. Kumuha ng lisensiyadong pest controller."],
+  ["Kagamitan","Gumamit ng food-grade na materyales at panatilihing maayos. Palitan ang basag na board at lalagyan. Suriin ang ref at thermometer."]],
+ fact:"Kayang sumuot ng batang daga sa butas na mga 6 mm lang ang lapad, halos kasinlapad ng lapis.",
+ quiz:[
+  {q:"Ang pinakamainam na surface para sa mesa ng paghahanda ay:",o:["Hindi tinatratong kahoy","Stainless steel","Basag na tiles","Pinturadong plywood"],a:1,e:"Makinis, matibay, hindi sumisipsip, at madaling linisin ang stainless steel."},
+  {q:"Ang lababo para sa kamay ay para sa:",o:["Paghugas ng kamay lang","Pag-thaw ng karne","Pagbanlaw ng mop","Paghugas ng gulay"],a:0,e:"Kapag ginamit sa iba, puwede itong madumihan at maharangan."},
+  {q:"Alin ang palatandaan ng peste?",o:["Usok mula sa kalan","Dumi ng daga at bakas ng kagat","Makintab na sahig","May label na lalagyan"],a:1,e:"Dumi, bakas ng kagat, pugad, at mantsa ang karaniwang palatandaan ng peste."}]},
+{id:"cleaning",title:"Paglilinis at Pag-sanitize",en:"Cleaning and Sanitizing",badge:"Sparkle Squad",game:"order-clean",
+ summary:"Ang paglilinis ay nag-aalis ng duming nakikita. Ang pag-sanitize ay nagpapababa ng mikrobyong hindi nakikita hanggang ligtas na antas. Kailangan ang dalawa, sa ganitong pagkakasunod.",
+ points:[
+  ["Paglilinis","Gamit ang sabon (detergent) at tubig, inaalis ang tira-tirang pagkain, mantika, at dumi."],
+  ["Pag-sanitize","Gamit ang mainit na tubig (77°C pataas) o aprubadong chemical sanitizer sa tamang timpla at tagal."],
+  ["Limang hakbang","Pre-clean, hugasan, banlawan, i-sanitize, at patuyuin sa hangin. Iniiwasan ng air dry na maibalik ng basahan ang mikrobyo."],
+  ["Cleaning schedule","Isulat kung ano ang lilinisin, kailan, paano, gamit ang ano, at sino. I-tsek kapag tapos na."],
+  ["Ingat sa kemikal","Sundin ang label at Safety Data Sheet. Huwag paghaluin ang kemikal: ang bleach at ammonia ay gumagawa ng nakalalasong gas. Ilayo sa pagkain."],
+  ["Basahan","Magkahiwalay na basahan para sa iba't ibang lugar, at labhan o palitan nang madalas."]],
+ fact:"Hindi gumagana ang sanitizer sa maduming surface. Pinoprotektahan ng tira-tirang pagkain at mantika ang bacteria, kaya maglinis muna.",
+ quiz:[
+  {q:"Ano ang pagkakaiba ng paglilinis at pag-sanitize?",o:["Pareho lang sila","Inaalis ng paglilinis ang nakikitang dumi; pinapababa ng pag-sanitize ang mikrobyo","Mantika ang inaalis ng sanitize; mikrobyo ang pinapatay ng paglilinis","Para sa sahig lang ang paglilinis"],a:1,e:"Maglinis muna para matanggal ang dumi, saka i-sanitize."},
+  {q:"Alin ang tamang pagkakasunod?",o:["Sanitize, hugas, banlaw","Banlaw, sanitize, hugas","Hugas, banlaw, sanitize","Hugas, sanitize, banlaw"],a:2,e:"Hugasan ang dumi, banlawan ang sabon, saka i-sanitize."},
+  {q:"Bakit inirerekomenda ang air dry?",o:["Mas mabilis ito","Puwedeng maibalik ng basahan ang mikrobyo","Para sa kulay ng sanitizer","Tinatanggal nito ang mantika"],a:1,e:"Puwedeng magdala ng mikrobyo pabalik ang basahan at tuwalya."}]},
+{id:"kitchen",title:"Kaligtasan sa Kusina",en:"Staying Safe in the Kitchen",badge:"Bantay Kusina",
+ summary:"May mainit na surface, matatalas na gamit, basang sahig, at mabibigat na buhat sa kusina. Pinoprotektahan ng ligtas na gawi ikaw at ang mga katrabaho mo.",
+ points:[
+  ["Kutsilyo","Panatilihing matalas, humiwa palayo sa katawan, bitbitin nang nakaturo pababa sa tagiliran, at huwag saluhin kapag nahuhulog."],
+  ["Paso at banli","Gumamit ng tuyong pot holder, iharap papasok ang hawakan ng kaldero, sumigaw ng “Mainit sa likod!”, at buksan ang takip palayo sa mukha."],
+  ["Madulas at matisod","Linisin agad ang natapon, maglagay ng wet floor sign, magsuot ng saradong sapatos na hindi madulas, at panatilihing maluwag ang daanan."],
+  ["Pagbuhat","Ibaluktot ang tuhod, tuwid ang likod, at ilapit ang buhat sa katawan. Humingi ng tulong o gumamit ng trolley sa mabibigat."],
+  ["Sunog","Alamin kung nasaan ang fire extinguisher at fire blanket. Huwag buhusan ng tubig ang nasusunog na mantika. Patayin ang kalan at takpan ng takip o fire blanket."],
+  ["Kuryente","Ilayo ang tubig sa saksakan at appliances, at i-report ang sirang kable."]],
+ fact:"Mas ligtas ang matalas na kutsilyo kaysa mapurol. Mas maraming puwersa ang kailangan ng mapurol, kaya mas madaling dumulas.",
+ quiz:[
+  {q:"Nadulas mula sa mesa ang kutsilyo at nahuhulog. Dapat mong:",o:["Saluhin ito","Umatras at hayaang bumagsak","Sipain palayo","Saluhin gamit ang basahan"],a:1,e:"Huwag saluhin. Umatras, at pulutin kapag nakabagsak na."},
+  {q:"Nagliyab ang mantika sa kawali. Dapat mong:",o:["Buhusan ng tubig","Dalhin sa labas ang kawali","Patayin ang kalan at takpan ng takip o fire blanket","Paypayan"],a:2,e:"Sumasabog ang nasusunog na mantika kapag binuhusan ng tubig. Namamatay ang apoy kapag nawalan ng hangin."},
+  {q:"Paano bitbitin ang kutsilyo sa kusina?",o:["Nakaturo pataas","Nakaturo pababa sa tagiliran","Sa bulsa ng apron","Nakaturo pasulong"],a:1,e:"Nakaturo pababa, nakaharap paatras ang talim, at malapit sa tagiliran."}]},
+{id:"training",title:"Edukasyon at Pagsasanay sa Food Safety",en:"Food Safety Education and Training",badge:"Team Trainer",
+ summary:"Nakasalalay ang ligtas na pagkain sa mga taong alam ang gagawin at kung bakit. Ginagawang araw-araw na gawi ng training ang mga patakaran.",
+ points:[
+  ["Sino ang kailangang ma-train","Lahat ng humahawak ng pagkain, kasama ang bagong staff, part-timer, tagalinis, at supervisor, ayon sa kanilang gawain."],
+  ["Orientation","Natututunan ng bagong staff ang kalinisan, pag-report ng sakit, paghawak ng allergen, at proseso ng kusina bago magsimula."],
+  ["Refresher","Regular na maiikling session, at update kapag nagbago ang menu, kagamitan, o batas."],
+  ["Mga paraan ng pagtuturo","Demonstrasyon, hands-on na praktis, poster at karatula, video, quiz, at checklist."],
+  ["Magtala","Isulat kung sino ang na-train, sa ano, at kailan. Ipinapakita ng tala sa inspector na seryoso ang negosyo sa food safety."],
+  ["Kultura ng food safety","Nagpapakita ng halimbawa ang mga manager, at panatag ang staff na mag-report ng problema."]],
+ fact:"Mas natatandaan ang isang skill kapag pinapraktis. Samahan ng maikling demonstrasyon ang bawat patakaran.",
+ quiz:[
+  {q:"Sino ang kailangan ng food safety training?",o:["Mga chef lang","Mga manager lang","Lahat ng humahawak ng pagkain","Bagong staff lang"],a:2,e:"Kahit sinong humahawak ng pagkain ay puwedeng makapagpadelikado rito."},
+  {q:"Kailan dapat matutunan ng bagong staff ang patakaran sa kalinisan?",o:["Pagkalipas ng isang buwan","Bago sila humawak ng pagkain","Kapag may inspeksiyon lang","Kapag nagtanong sila"],a:1,e:"Orientation muna, bago humawak ng pagkain."},
+  {q:"Bakit kailangang magtala ng training?",o:["Pandekorasyon lang","Para makita kung sino ang na-train, sa ano, at kailan","Pamalit sa training","Para sa oras ng tanghalian"],a:1,e:"Patunay ito na nagkaroon ng training at kung sino ang kailangan ng refresher."}]},
+{id:"flow",title:"Ang Daloy ng Pagkain",en:"The Flow of Food",badge:"Flow Master",game:"order-flow",
+ summary:"Ang daloy ng pagkain ay ang dinaraanan nito sa negosyo mo. Puwedeng pumasok ang panganib sa anumang hakbang, kaya may sariling kontrol ang bawat isa.",
+ points:[
+  ["Pagbili","Bumili lang sa aprubado at mapagkakatiwalaang supplier."],
+  ["Pagtanggap","Suriin agad: malamig na pagkain sa 5°C pababa, frozen na matigas pa, buo ang pakete, at hindi expired. Tanggihan ang hindi pasado."],
+  ["Pag-iimbak","Lagyan ng label at petsa, sundin ang FIFO, ilagay ang hilaw sa ilalim ng handa nang kainin, iangat mula sa sahig, at ihiwalay ang kemikal."],
+  ["Paghahanda","Mag-thaw nang ligtas, ilayo sa danger zone, at iwasan ang cross contamination."],
+  ["Pagluluto at holding","Lutuin hanggang 75°C. Panatilihin ang mainit sa 60°C pataas at ang malamig sa 5°C pababa."],
+  ["Paghahain","Gumamit ng malinis na sandok o sipit, hindi kamay, at takpan ang naka-display na pagkain."]],
+ fact:"Ang FIFO ay First In, First Out: unahing gamitin ang mas lumang stock. Ilagay ang bagong delivery sa likod ng dati nang nasa shelf.",
+ quiz:[
+  {q:"Dumating ang malamig na delivery sa 9°C. Dapat mong:",o:["Tanggapin at i-ref agad","Tanggihan","I-freeze","Lutuin agad"],a:1,e:"Dapat 5°C pababa ang malamig na delivery."},
+  {q:"Ang FIFO ay:",o:["Fresh In, Fresh Out","First In, First Out","Food In, Freezer Out","Final Inspection, Final Order"],a:1,e:"Unahing gamitin ang mas lumang stock."},
+  {q:"Anong hakbang ang kasunod agad ng pagtanggap?",o:["Pagluluto","Paghahain","Pag-iimbak","Pagbili"],a:2,e:"Ang tinanggap na produkto ay iniimbak agad nang maayos."}]},
+{id:"law",title:"Batas sa Food Safety at HACCP",en:"Food Safety Law and HACCP",badge:"HACCP Hero",game:"order-haccp",
+ summary:"Itinatakda ng batas ang pinakamababang pamantayan para sa ligtas na pagkain. Ang HACCP ay sistemang ginagamit ng negosyo para hanapin at kontrolin ang panganib bago ito makapinsala.",
+ points:[
+  ["Food Safety Act of 2013 (RA 10611)","Ang batas sa Pilipinas na nagpapalakas sa regulasyon ng food safety mula bukid hanggang hapag, at nagsasabing responsable ang food business operator sa kaligtasan ng kanilang pagkain."],
+  ["Code on Sanitation (PD 856)","Nagtatakda ng patakaran sa kalinisan ng food establishment, kasama ang sanitary permit at health certificate ng mga food handler."],
+  ["Mga ahensiya","FDA Philippines (DOH) para sa processed food, Department of Agriculture para sa sariwang pagkain, at lokal na health office para sa mga food establishment."],
+  ["Ano ang HACCP","Hazard Analysis and Critical Control Points. Pinipigilan nito ang problema habang ginagawa ang pagkain, hindi lang sinusuri ang tapos na produkto."],
+  ["Ang 7 prinsipyo","1) Hazard analysis, 2) Tukuyin ang critical control points, 3) Itakda ang critical limits, 4) Mag-monitor, 5) Corrective actions, 6) Verification, 7) Record keeping."]],
+ fact:"Nagsimula ang HACCP noong 1960s, nang magtulungan ang Pillsbury at NASA para gumawa ng ligtas na pagkain para sa mga astronaut.",
+ quiz:[
+  {q:"Ang HACCP ay nangangahulugang:",o:["Health and Cleaning Control Plan","Hazard Analysis and Critical Control Points","Hygiene Audit and Cooking Check Procedure","Hazard Assessment and Chemical Control Policy"],a:1,e:"Hazard Analysis and Critical Control Points."},
+  {q:"Sa HACCP plan, ang “lutuin ang manok hanggang 75°C man lang” ay halimbawa ng:",o:["Critical limit","Corrective action","Record","Hazard"],a:0,e:"Ang critical limit ay ang halagang dapat maabot sa isang critical control point."},
+  {q:"Ang Food Safety Act of 2013 ng Pilipinas ay:",o:["RA 10611","PD 856","RA 9711","RA 7394"],a:0,e:"Republic Act 10611 ang Food Safety Act of 2013."}]}
+];
+const TMAP = Object.fromEntries(TOPICS.map((t,i)=>[t.id,Object.assign(t,{n:i+1})]));
+const CYCLE = ["green","red","blue","yellow","brown","white"];
+TOPICS.forEach((t,i)=>t.c=CYCLE[i%6]);
+
+const BOARDS = {red:["Pula","Hilaw na karne"],yellow:["Dilaw","Hilaw na manok"],blue:["Asul","Hilaw na seafood"],green:["Berde","Prutas at gulay"],brown:["Brown","Lutong karne"],white:["Puti","Dairy at tinapay"]};
+const GAMES = {
+  boards:{title:"Piliin ang Board",desc:"Piliin ang tamang kulay ng chopping board para sa bawat pagkain.",kind:"rounds",
+    items:[["Hilaw na beef steak","red"],["Hilaw na hita ng manok","yellow"],["Hilaw na hipon","blue"],["Litsugas at kamatis","green"],["Hiniwang lutong ham","brown"],
+      ["Keso at tinapay","white"],["Hilaw na liempo","red"],["Hilaw na tilapia","blue"],["Hinog na mangga","green"],["Tirang lechon manok","brown"],
+      ["Hilaw na itik","yellow"],["Cake at pastry","white"]]},
+  danger:{title:"Danger Zone",desc:"Ligtas ba ang pagkain, o nasa danger zone?",kind:"rounds",
+    items:[["Basa ng thermometer sa ref","3°C","safe","Dapat 5°C pababa ang malamig na pagkain. Ligtas ang 3°C."],
+      ["Adobong manok sa bain-marie","52°C","danger","Dapat 60°C pataas ang hot holding."],
+      ["Kaning naiwan sa mesa magdamag","30°C","danger","Dumarami ang Bacillus cereus sa kaning naiwang mainit-init."],
+      ["Basa ng freezer","−18°C","safe","Dapat matigas na frozen sa −18°C pababa."],
+      ["Sabaw na ininit para ihain","78°C","safe","Dapat umabot sa 75°C pataas ang ininit na pagkain."],
+      ["Salad bar display","9°C","danger","Dapat 5°C pababa ang malamig na display."],
+      ["Lechon kawali sa hot holding","65°C","safe","Ligtas ang hot holding sa 60°C pataas."],
+      ["Dumating na delivery ng gatas","10°C","danger","Dapat 5°C pababa ang malamig na delivery. Tanggihan ito."],
+      ["Leche flan na pinalalamig sa ref","4°C","safe","Mas mababa sa 5°C ang 4°C."],
+      ["Frozen na isdang tinutunaw sa mesa","28°C","danger","Mag-thaw sa ref o sa malamig na umaagos na tubig, hindi sa mesa."],
+      ["Core ng manok pagkaluto","76°C","safe","Umabot sa 75°C pataas ang core temperature."],
+      ["Pancit na pinalalamig sa labas nang 3 oras","25°C","danger","Dapat umabot sa 21°C sa loob ng 2 oras, saka ilagay sa ref."]]},
+  "order-clean":{title:"Linis Hakbang",desc:"Ayusin ang mga hakbang sa paglilinis at pag-sanitize.",kind:"order",
+    steps:["Pre-clean: kayurin ang tira-tirang pagkain","Hugasan gamit ang sabon at maligamgam na tubig","Banlawan ang sabon","I-sanitize gamit ang init o kemikal","Patuyuin sa hangin"]},
+  "order-flow":{title:"Sundan ang Pagkain",desc:"Ayusin ang mga hakbang sa daloy ng pagkain.",kind:"order",
+    steps:["Pagbili","Pagtanggap","Pag-iimbak","Paghahanda","Pagluluto","Holding","Paghahain"]},
+  "order-haccp":{title:"HACCP Ayos",desc:"Ayusin ang 7 prinsipyo ng HACCP mula una hanggang huli.",kind:"order",
+    steps:["Gumawa ng hazard analysis","Tukuyin ang critical control points","Itakda ang critical limits","I-monitor ang CCPs","Gumawa ng corrective actions","I-verify na gumagana ang sistema","Magtala ng records"]}
+};
+const LEVELS = [[0,"Baguhan sa Kusina"],[150,"Prep Cook"],[350,"Line Cook"],[600,"Sous Chef"],[850,"Head Chef"],[1000,"Food Safety Champion"]];
+const CHAL_LEN = 10, CHAL_SECS = 20, CHAL_BADGE = 8;
+const QUIZ_RETAKE_XP = 25, CHAL_RETAKE_XP = 50; /* bawas na XP sa bawat pag-ulit ng quiz / Rapid Round */
+const qRetakes = id => Math.max(0, ((S.qtries||{})[id]||1) - 1), chRetakes = () => Math.max(0, (S.chtries||1) - 1);
+
+/* ---------- Progreso ---------- */
+const KEY = "fsq-progress-v1";
+let S = {read:{},quiz:{},games:{},watched:{},chal:0,name:""};
+try{ const raw = localStorage.getItem(KEY); if(raw) S = Object.assign(S, JSON.parse(raw)); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} cloudSave(); }
+
+function xp(){
+  let x = 0;
+  TOPICS.forEach(t=>{ if(S.read[t.id]) x+=20; const q=S.quiz[t.id]; if(q!=null){ x+=Math.max(0, q*10 + (q===3?10:0) - qRetakes(t.id)*QUIZ_RETAKE_XP); } });
+  Object.values(S.games).forEach(v=>x+=v);
+  TOPICS.forEach(t=>vids(t.id).forEach(v=>{ if(S.watched[v.yt]) x+=10; }));
+  return x + Math.max(0, (S.chal||0)*10 - chRetakes()*CHAL_RETAKE_XP);
+}
+function levelOf(x){ let i=0; LEVELS.forEach((l,k)=>{ if(x>=l[0]) i=k; }); const nx=LEVELS[i+1]; return {i,name:LEVELS[i][1],min:LEVELS[i][0],next:nx?nx[0]:null,nextName:nx?nx[1]:null}; }
+const badgeOn = id => (S.quiz[id]||0) >= 2;
+function earned(){ const b = TOPICS.filter(t=>badgeOn(t.id)).map(t=>({id:t.id,name:t.badge})); if((S.chal||0)>=CHAL_BADGE) b.push({id:"chal",name:"Rapid Round Champ"}); return b; }
+/* Tapos ang aralin kapag pasado ang quiz (2/3) at nalaro na ang laro nito (kung mayroon). */
+const gameDone = t => !t.game || S.games[t.game]!=null;
+const done = id => { const t=TMAP[id]; return badgeOn(id) && gameDone(t); };
+const isOpen = id => { const i=TMAP[id].n-1; return i===0 || done(TOPICS[i-1].id); };
+function nextTopic(){ return TOPICS.find(t=>!done(t.id)); }
+const chalOpen = () => TOPICS.every(t=>done(t.id));
+
+function commit(fn){
+  const bx=xp(), bl=levelOf(bx).i, bb=new Set(earned().map(b=>b.id)), bo=new Set(TOPICS.filter(t=>isOpen(t.id)).map(t=>t.id)), bc=chalOpen();
+  fn(); save();
+  const ax=xp(), al=levelOf(ax);
+  if(ax>bx) toast(`+${ax-bx} XP`,"xp");
+  if(al.i>bl) toast(`Level up! Isa ka nang ${al.name}`);
+  earned().forEach(b=>{ if(!bb.has(b.id)) toast(`Bagong badge: ${b.name}`,"badge"); });
+  TOPICS.forEach(t=>{ if(isOpen(t.id) && !bo.has(t.id)) toast(`Bukas na ang Aralin ${t.n}: ${t.title}!`,"badge"); });
+  if(!bc && chalOpen()) toast("Bukas na ang Rapid Round, ang huling hamon!","badge");
+  paintHeader();
+}
+
+/* ---------- Tulong ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const svg = (k,fill) => `<svg viewBox="0 0 24 24" fill="${fill?"currentColor":"none"}" stroke="${fill?"none":"currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const ico = (t,size) => `<span class="ico c-${t.c}${size?" "+size:""}">${svg(t.id)}</span>`;
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>';
+function toast(msg,kind){ const el=document.createElement("div"); el.className="toast "+(kind||""); el.textContent=msg; $("#toasts").appendChild(el); setTimeout(()=>el.remove(),2800); }
+
+function paintHeader(){
+  const x=xp(), l=levelOf(x);
+  $("#m-lvl").textContent = l.name;
+  $("#m-xp").textContent = x+" XP";
+  const pct = l.next ? (x-l.min)/(l.next-l.min)*100 : 100;
+  $("#m-bar").style.width = Math.max(4,Math.min(100,pct))+"%";
+  const nt = nextTopic(), href = "#topic-"+(nt?nt.id:"intro");
+  $("#nav-learn").dataset.go = href.slice(1); $("#tab-learn").dataset.go = href.slice(1);
+}
+
+/* ---------- Video ---------- */
+const ytId = link => { const m=String(link||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m?m[1]:null; };
+function vids(id){ return (VIDEOS[id]||[]).map(v=>Object.assign({},v,{yt:ytId(v.link),vertical:!v.pahalang})).filter(v=>v.yt); }
+const unlocked = id => vids(id).every(v=>S.watched[v.yt]);
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+/* YouTube player: binibilang lang ang segundong talagang napanood, kaya hindi puwedeng i-skip sa dulo. */
+let YTP=null, YTPOLL=null, YT_STATE="idle"; const YT_Q=[];
+function loadYT(cb){
+  if(window.YT && YT.Player) return cb(true);
+  if(YT_STATE==="failed") return cb(false);
+  YT_Q.push(cb);
+  if(YT_STATE==="loading") return;
+  YT_STATE="loading";
+  const flush = ok => { YT_STATE = ok?"ready":"failed"; YT_Q.splice(0).forEach(f=>f(ok)); };
+  const prev = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = () => { if(prev) prev(); flush(true); };
+  const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; s.onerror=()=>flush(false);
+  document.head.appendChild(s);
+  setTimeout(()=>{ if(YT_STATE==="loading") flush(false); }, 9000);
+}
+function stopPlayer(){ if(YTPOLL){ clearInterval(YTPOLL); YTPOLL=null; } if(YTP && YTP.destroy){ try{ YTP.destroy(); }catch(e){} } YTP=null; }
+
+const VSEL = {};
+function vTabs(id,list,k){
+  return list.length>1 ? `<div class="vlist" id="vtabs">${list.map((x,i)=>`<button data-act="vsel" data-t="${id}" data-i="${i}" aria-pressed="${i===k}">${S.watched[x.yt]?"✓ ":""}${esc(x.title||("Video "+(i+1)))}</button>`).join("")}</div>` : "";
+}
+function paintVProg(id, v, pct, manual){
+  const el=$("#vprog"); if(!el) return;
+  const list=vids(id), left=list.filter(x=>!S.watched[x.yt]).length;
+  if(S.watched[v.yt]){
+    el.className="vprog done";
+    el.innerHTML = `<div class="row"><span>✓ Napanood na ang video na ito</span><span>${left?`${left} video pa bago mabuksan ang mga gawain`:"Bukas na ang mga gawain sa ibaba"}</span></div>`;
+    return;
+  }
+  el.className="vprog";
+  el.innerHTML = manual
+    ? `<div class="row"><span>Panoorin ang buong video, saka pindutin ang button.</span><button class="btn" data-act="watched" data-t="${id}" data-v="${v.yt}">Napanood ko na</button></div>`
+    : `<div class="row"><span>Panoorin hanggang dulo para mabuksan ang mga gawain</span><span class="num">${Math.round(pct*100)}% / 90%</span></div><div class="bar"><i style="width:${Math.max(2,pct/0.9*100)}%"></i></div>`;
+}
+function markWatched(id, vidId){
+  if(S.watched[vidId]) return;
+  const was = unlocked(id);
+  commit(()=>{ S.watched[vidId]=true; });
+  const list=vids(id), k=Math.min(VSEL[id]||0,list.length-1);
+  paintVProg(id, list[k]);
+  const tabs=$("#vtabs"); if(tabs) tabs.outerHTML = vTabs(id,list,k);
+  if(!was && unlocked(id)){ toast("Bukas na ang mga gawain!"); renderActs(id, true); }
+  renderNextNote(id);
+}
+function renderVideo(id){
+  stopPlayer();
+  const box=$("#video"); if(!box) return;
+  const list=vids(id);
+  if(!list.length){
+    box.innerHTML = `<div class="vsoon"><span class="play">${PLAY}</span><div><b style="color:var(--ink)">Paparating ang video</b><p>May maikling video para sa araling ito na idadagdag dito.</p></div></div>`;
+    return;
+  }
+  const k=Math.min(VSEL[id]||0,list.length-1), v=list[k];
+  if(!EMBED_VIDEOS){
+    box.innerHTML = `${vTabs(id,list,k)}<a class="vlink" href="https://www.youtube.com/watch?v=${v.yt}" target="_blank" rel="noopener"><span class="play">${PLAY}</span><div><b>${esc(v.title||"Panoorin ang video")}</b><p class="muted">Magbubukas sa YouTube ↗</p></div></a><div id="vprog"></div>`;
+    paintVProg(id, v, 0, true);
+    return;
+  }
+  box.innerHTML = `${vTabs(id,list,k)}<div class="vframe ${v.vertical?"v":"h"}"><div id="ytp"></div></div><div id="vprog"></div>`;
+  paintVProg(id, v, 0);
+  loadYT(ok=>{
+    if(!$("#ytp") || VIEW!=="topic" || CUR!==id) return;
+    if(!ok){
+      $("#ytp").outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.yt}?rel=0&playsinline=1" title="${esc(v.title||"Video")}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      paintVProg(id, v, 0, true); return;
+    }
+    const seen=new Set(); let last=null;
+    const progress = () => { const d=Math.max(1,Math.floor(YTP.getDuration()||0)); return d>1 ? Math.min(1,seen.size/d) : 0; };
+    YTP = new YT.Player("ytp",{videoId:v.yt, host:"https://www.youtube-nocookie.com",
+      playerVars:{rel:0,playsinline:1,modestbranding:1},
+      events:{
+        onReady:()=>{ YTPOLL=setInterval(()=>{
+          if(!YTP || !YTP.getPlayerState || S.watched[v.yt]) return;
+          if(YTP.getPlayerState()!==1){ last=null; return; }
+          const t=YTP.getCurrentTime();
+          if(last!=null && t>=last && t-last<=2.5){ for(let s=Math.floor(last); s<=Math.floor(t); s++) seen.add(s); }
+          last=t;
+          const p=progress(); paintVProg(id, v, p);
+          if(p>=0.9) markWatched(id, v.yt);
+        },1000); },
+        onStateChange:e=>{ if(e.data===0 && !S.watched[v.yt] && progress()>=0.9) markWatched(id, v.yt); }
+      }});
+  });
+}
+
+/* ---------- Mga View ---------- */
+let VIEW = "home", CUR = null, HASH = location.hash.slice(1);
+const QZ = {}, GS = {};
+let CH = {phase:"start"}, TIMER = null;
+
+function route(){
+  stopTimer(); stopPlayer();
+  if(NEEDLOGIN){ renderLogin(); return; }
+  const h = decodeURIComponent(HASH);
+  VIEW="home"; CUR=null;
+  if(h.startsWith("topic-") && TMAP[h.slice(6)]){ VIEW="topic"; CUR=h.slice(6); }
+  else if(h==="challenge") VIEW="challenge";
+  else if(h==="badges") VIEW="badges";
+  document.querySelectorAll("[data-nav]").forEach(a=>{ if(a.dataset.nav===VIEW) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  $("#shell").classList.toggle("with-side", VIEW==="topic");
+  if(VIEW==="topic"){ renderSide(); if(isOpen(CUR)) renderTopic(CUR); else renderLocked(CUR); }
+  else if(VIEW==="challenge"){ if(!chalOpen()) renderChalLocked(); else { if(CH.phase!=="end") CH={phase:"start"}; renderChallenge(); } }
+  else if(VIEW==="badges") renderBadges();
+  else renderHome();
+  paintHeader();
+  window.scrollTo(0,0);
+}
+
+function todo(t){
+  const left=[];
+  if(vids(t.id).some(v=>!S.watched[v.yt])) left.push("panoorin ang video");
+  if(!badgeOn(t.id)) left.push("ipasa ang quiz (2 sa 3)");
+  if(!gameDone(t)) left.push(`laruin ang ${GAMES[t.game].title}`);
+  return left;
+}
+function renderChalLocked(){
+  const n=TOPICS.filter(t=>done(t.id)).length, nt=nextTopic();
+  $("#app").innerHTML = `<div class="narrow"><span class="eyebrow">Huling hamon</span><h1 style="font-size:clamp(2.2rem,5.4vw,3.2rem);font-weight:900">Rapid Round</h1>
+    <div class="lock-note"><span class="lk">${LOCK}</span><div><b>Naka-lock pa ang huling hamon</b>
+      <p>Matatapos mo muna dapat ang lahat ng 13 aralin. Tapos na: ${n} sa 13.</p></div></div>
+    <div class="bar" style="height:12px"><i style="width:${Math.max(3,n/13*100)}%"></i></div>
+    ${nt?`<div><a class="btn" tabindex="0" role="link" data-go="topic-${nt.id}">Ituloy: Aralin ${nt.n}</a></div>`:""}</div>`;
+}
+function renderLocked(id){
+  const t=TMAP[id], prev=TOPICS[t.n-2], left=todo(prev);
+  $("#app").innerHTML = `<article class="topic">
+    <header class="topic-head">
+      <div class="row">${ico(t,"lg")}<span class="eyebrow">Aralin ${t.n} sa ${TOPICS.length}</span></div>
+      <h1>${esc(t.title)}</h1>
+      <p class="en">${esc(t.en)}</p>
+    </header>
+    <div class="lock-note"><span class="lk">${LOCK}</span><div><b>Naka-lock pa ang araling ito</b>
+      <p>Tapusin muna ang <b style="display:inline;font-size:inherit">Aralin ${prev.n}: ${esc(prev.title)}</b>. Kulang pa: ${left.join(", ")}.</p></div></div>
+    <div><a class="btn" tabindex="0" role="link" data-go="topic-${prev.id}">Pumunta sa Aralin ${prev.n}</a></div>
+  </article>`;
+}
+function renderNextNote(id){
+  const box=$("#nextnote"); if(!box) return;
+  const t=TMAP[id], next=TOPICS[t.n];
+  if(!next){ box.innerHTML=""; return; }
+  const left=todo(t);
+  box.innerHTML = left.length
+    ? `<div class="vprog"><div class="row"><span>Para mabuksan ang Aralin ${next.n}: ${left.join(", ")}.</span><span>${LOCK.replace('<svg','<svg width="18" height="18"')}</span></div></div>`
+    : `<div class="vprog done"><div class="row"><span>✓ Tapos na ang araling ito. Bukas na ang Aralin ${next.n}!</span><a class="btn" tabindex="0" role="link" data-go="topic-${next.id}">Susunod na aralin →</a></div></div>`;
+}
+function tileStatus(t){
+  if(!isOpen(t.id)) return `<span class="status">Naka-lock · tapusin ang Aralin ${t.n-1}</span>`;
+  if(done(t.id)) return `<span class="status star">★ Tapos · ${esc(t.badge)}</span>`;
+  if(S.read[t.id] || S.quiz[t.id]!=null) return `<span class="status ok">Nasimulan${S.quiz[t.id]!=null?` · Quiz ${S.quiz[t.id]}/3`:""}</span>`;
+  return `<span class="status">Bago</span>`;
+}
+
+function renderHome(){
+  const x=xp(), l=levelOf(x), nb=TOPICS.filter(t=>badgeOn(t.id)).length, nt=nextTopic();
+  $("#app").innerHTML = `
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">13 aralin · 5 laro · 1 huling hamon</span>
+      <h1>Matuto. Maglaro. <span>Mag-level up.</span></h1>
+      <p class="lead">Basahin ang bawat aralin, panoorin ang video, sagutin ang 3 tanong, at maglaro para makakuha ng XP at badge. Kumpletuhin lahat para sa iyong sertipiko.</p>
+      <div class="btn-row">
+        ${nt?`<a class="btn" tabindex="0" role="link" data-go="topic-${nt.id}">${x>0?"Ituloy":"Simulan"}: ${esc(nt.title)}</a>`:`<a class="btn" tabindex="0" role="link" data-go="challenge">Subukan ang huling hamon</a>`}
+      </div>
+    </div>
+    <div class="prog">
+      <span class="eyebrow">Ang progreso mo</span>
+      <span class="big num">${nb}<small> / 13 badge</small></span>
+      <div class="bar" style="height:12px"><i style="width:${Math.max(3,nb/13*100)}%"></i></div>
+      <div class="row"><span>${esc(l.name)}</span><span class="num">${x} XP</span></div>
+      <p class="muted" style="font-size:.9rem">${l.next?`${l.next-x} XP pa para maging ${esc(l.nextName)}`:"Naabot mo na ang pinakamataas na level!"}</p>
+    </div>
+  </section>
+
+  <div class="section-head"><h2>Mga Aralin</h2><p>Basahin (+20 XP), tapos sagutin ang quiz para sa badge.</p></div>
+  <div class="grid">
+    ${TOPICS.map(t=>`<a class="tile${isOpen(t.id)?"":" locked"}" tabindex="0" role="link" data-go="topic-${t.id}">${isOpen(t.id)?ico(t):`<span class="ico c-${t.c}">${LOCK}</span>`}
+      <div class="body"><span class="n">Aralin ${t.n}</span><h3>${esc(t.title)}</h3>${tileStatus(t)}</div></a>`).join("")}
+  </div>
+
+  <div class="section-head"><h2>Maglaro</h2><p>Hanggang 40 XP bawat laro.</p></div>
+  <div class="games">
+    ${TOPICS.filter(t=>t.game).map(t=>{const g=GAMES[t.game];return `<a class="game-tile" tabindex="0" role="link" data-go="topic-${t.id}"><b>${esc(g.title)}</b><span>${esc(g.desc)}</span><span>${S.games[t.game]?`Pinakamataas: ${S.games[t.game]} XP`:"Hindi pa nalalaro"}</span></a>`}).join("")}
+    ${chalOpen()
+      ? `<a class="game-tile big" tabindex="0" role="link" data-go="challenge"><b>Rapid Round</b><span>10 tanong, ${CHAL_SECS} segundo bawat isa. Makakuha ng ${CHAL_BADGE}+ para sa badge.</span></a>`
+      : `<a class="game-tile" tabindex="0" role="link" data-go="challenge" style="border:2px dashed var(--line)"><b>Rapid Round · Naka-lock</b><span>Mabubuksan kapag natapos ang lahat ng 13 aralin (${TOPICS.filter(t=>done(t.id)).length}/13).</span></a>`}
+  </div>`;
+}
+
+function renderSide(){
+  $("#side").innerHTML = `<span class="eyebrow">Mga Aralin</span><ul class="side-list">${TOPICS.map(t=>`<li><a tabindex="0" role="link" data-go="topic-${t.id}" ${t.id===CUR?'aria-current="page"':""}>${isOpen(t.id)?ico(t,"sm"):`<span class="ico sm c-${t.c}">${LOCK}</span>`}<span>${esc(t.title)}</span>${done(t.id)?'<span class="tick" aria-label="tapos na">★</span>':""}</a></li>`).join("")}</ul>`;
+}
+
+function renderTopic(id){
+  const t=TMAP[id], i=t.n-1, prev=TOPICS[i-1], next=TOPICS[i+1], g=t.game&&GAMES[t.game];
+  $("#app").innerHTML = `<article class="topic">
+    <div class="jump"><label class="eyebrow" for="jump">Lumipat ng aralin</label>
+      <select id="jump">${TOPICS.map(x=>`<option value="${x.id}" ${x.id===id?"selected":""} ${isOpen(x.id)?"":"disabled"}>${x.n}. ${esc(x.title)}${done(x.id)?" ★":isOpen(x.id)?"":" (naka-lock)"}</option>`).join("")}</select></div>
+    <header class="topic-head">
+      <div class="row">${ico(t,"lg")}<span class="eyebrow">Aralin ${t.n} sa ${TOPICS.length}</span></div>
+      <h1>${esc(t.title)}</h1>
+      <p class="en">${esc(t.en)}</p>
+      <p class="lead">${esc(t.summary)}</p>
+    </header>
+    <section class="video" id="video" aria-label="Video"></section>
+    <div class="subrow"><span>Nagustuhan mo ang video? <b>I-subscribe si Sir Coco</b> para sa mga bagong aralin.</span>${subBtn("Mag-subscribe")}</div>
+    <section aria-labelledby="pts-h" style="display:flex;flex-direction:column;gap:12px">
+      <h2 id="pts-h" style="font-size:1.4rem;font-weight:900">Mga dapat tandaan</h2>
+      <ul class="points">${t.points.map(p=>`<li><span class="chk">${CHECK}</span><div><b>${esc(p[0])}</b><p>${esc(p[1])}</p></div></li>`).join("")}</ul>
+    </section>
+    <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg><p><span class="eyebrow">Alam mo ba?</span>${esc(t.fact)}</p></div>
+    <div id="acts" class="acts"></div>
+    <div id="nextnote"></div>
+    <nav class="pager" aria-label="Lipat ng aralin">
+      ${prev?`<a tabindex="0" role="link" data-go="topic-${prev.id}"><small>← Nakaraan</small><b>${esc(prev.title)}</b></a>`:`<a tabindex="0" role="link" data-go="home"><small>← Bumalik</small><b>Simula</b></a>`}
+      ${next?`<a class="next" tabindex="0" role="link" data-go="topic-${next.id}"><small>Susunod →</small><b>${esc(next.title)}</b></a>`:`<a class="next" tabindex="0" role="link" data-go="challenge"><small>Susunod →</small><b>Huling hamon</b></a>`}
+    </nav></article>`;
+  $("#jump").addEventListener("change",e=>{ go("topic-"+e.target.value); });
+  renderVideo(id); renderActs(id); renderNextNote(id);
+}
+function renderActs(id, justOpened){
+  const t=TMAP[id], g=t.game&&GAMES[t.game], box=$("#acts"); if(!box) return;
+  if(!unlocked(id)){
+    const n=vids(id).length;
+    box.innerHTML = `<div class="lock-note"><span class="lk">${LOCK}</span><div><b>Panoorin muna ang video</b><p>Mabubuksan ang ${g?"laro, ":""}quiz, at XP ng araling ito kapag natapos mo ang ${n>1?`${n} video`:"video"} sa itaas.</p></div></div>`;
+    return;
+  }
+  box.classList.toggle("opened", !!justOpened);
+  box.innerHTML = `<div id="readbox"></div>
+    ${g?`<section class="block"><div class="block-head"><span class="eyebrow">Laro</span><h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p></div><div id="game"></div></section>`:""}
+    <section class="block"><div class="block-head"><span class="eyebrow">Quiz</span><h2>Subukan ang natutunan mo</h2><p>Tumama ng 2 sa 3 para makuha ang badge na <b>${esc(t.badge)}</b>.</p></div><div id="quiz"></div></section>`;
+  renderRead(id); if(g) renderGame(t.game); renderQuiz(id);
+}
+function renderRead(id){
+  $("#readbox").innerHTML = S.read[id]
+    ? `<button class="btn done" disabled>Nabasa na ✓</button>`
+    : `<button class="btn" data-act="read" data-t="${id}">Nabasa ko na ito · +20 XP</button>`;
+}
+function refreshSide(){ if(VIEW==="topic"){ renderSide(); if(CUR) renderNextNote(CUR); } }
+
+/* Quiz */
+function renderQuiz(id){
+  const t=TMAP[id], st=QZ[id]||(QZ[id]={ans:t.quiz.map(()=>null)});
+  const tries=(S.qtries||{})[id]||0;
+  let h = `<p class="muted" style="font-size:.9rem;margin:0 0 10px">${tries?`Nasagutan mo na ito nang ${tries} beses. Bawat pag-ulit ay may bawas na ${QUIZ_RETAKE_XP} XP; ang pinakamataas mong score ang bibilangin.`:`Puwedeng ulitin ang quiz, pero may bawas na ${QUIZ_RETAKE_XP} XP sa bawat pag-ulit. Pag-isipang mabuti ang sagot!`}</p>` + t.quiz.map((q,qi)=>{
+    const a=st.ans[qi];
+    return `<div class="q"><p class="q-n">Tanong ${qi+1} sa ${t.quiz.length}</p><p class="q-t">${esc(q.q)}</p>
+      <div class="opts">${q.o.map((o,oi)=>{ let c=""; if(a!=null){ c = oi===q.a?"is-right":oi===a?"is-wrong":"dim"; }
+        return `<button class="opt ${c}" data-act="ans" data-t="${id}" data-q="${qi}" data-o="${oi}" ${a!=null?"disabled":""}><span class="key">${"ABCD"[oi]}</span><span>${esc(o)}</span></button>`; }).join("")}</div>
+      ${a!=null?`<p class="explain ${a===q.a?"ok":"no"}"><b>${a===q.a?"Tama!":"Mali."}</b> ${esc(q.e)}</p>`:""}</div>`;
+  }).join("");
+  if(st.ans.every(v=>v!=null)){
+    const sc=st.ans.filter((v,i)=>v===t.quiz[i].a).length, pass=sc>=2;
+    h += `<div class="result ${pass?"":"fail"}"><span class="score num">${sc}/3</span>
+      <p>${sc===3?`Perpekto! Nakuha mo ang badge na <b>${esc(t.badge)}</b> at 10 XP na bonus.`:pass?`Magaling! Sa iyo na ang badge na <b>${esc(t.badge)}</b>.`:`Kaunti na lang. Balikan ang mga dapat tandaan at subukan ulit.`}</p>
+      ${qRetakes(id)?`<p class="muted num" style="font-size:.9rem">Bawas dahil sa pag-ulit: −${qRetakes(id)*QUIZ_RETAKE_XP} XP</p>`:""}
+      <button class="btn ghost" data-act="retry" data-t="${id}">Subukan ulit (−${QUIZ_RETAKE_XP} XP)</button></div>`;
+  }
+  $("#quiz").innerHTML = h;
+}
+
+/* Laro */
+function newGame(key){
+  const g=GAMES[key];
+  if(g.kind==="order") return {key,pool:shuffle(g.steps),placed:[],miss:0,done:false};
+  return {key,items:shuffle(g.items).slice(0,8),i:0,score:0,pick:null,done:false};
+}
+const orderXP = st => Math.max(10, 40 - st.miss*10);
+function renderGame(key){
+  const g=GAMES[key], st=GS[key]||(GS[key]=newGame(key)), box=$("#game"); if(!box) return;
+  const best=S.games[key];
+  if(st.done){
+    const got = g.kind==="order" ? orderXP(st) : st.score*5;
+    box.innerHTML = `<div class="result ${got>=30?"":"fail"}"><span class="score num">${g.kind==="order"?`${st.miss} mali`:`${st.score}/8`}</span>
+      <p>${got} XP ngayong round${best?` · Pinakamataas: ${best} XP`:""}. ${got===40?"Walang mali, ang galing!":"Maglaro ulit para tumaas ang score."}</p>
+      <button class="btn ghost" data-act="replay" data-g="${key}">Maglaro ulit</button></div>`;
+    return;
+  }
+  if(g.kind==="order"){
+    box.innerHTML = `<div class="g-status"><span>I-tap ang mga hakbang mula una hanggang huli</span><span>Mali: <span class="num" id="miss">${st.miss}</span></span></div>
+      <ol class="order-zone">${st.placed.length?st.placed.map((s,i)=>`<li><span class="k">${i+1}</span>${esc(s)}</li>`).join(""):`<li class="empty">Dito lalabas ang sagot mo.</li>`}</ol>
+      <div class="pool">${st.pool.filter(s=>!st.placed.includes(s)).map(s=>`<button data-act="place" data-g="${key}" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
+    return;
+  }
+  const it=st.items[st.i], answered=st.pick!=null;
+  let prompt, choices, correct, why="";
+  if(key==="boards"){
+    correct=it[1];
+    prompt=`<span class="eyebrow">Saang board?</span><b>${esc(it[0])}</b>`;
+    choices=`<div class="g-choices">${Object.keys(BOARDS).map(b=>{ const c=answered?(b===correct?"is-right":b===st.pick?"is-wrong":""):"";
+      return `<button class="g-choice ${c}" data-act="pick" data-g="${key}" data-v="${b}" ${answered?"disabled":""}><span class="swatch c-${b}"></span><span><strong>${BOARDS[b][0]}</strong><small>${BOARDS[b][1]}</small></span></button>`;}).join("")}</div>`;
+    why = `Ang ${esc(it[0].toLowerCase())} ay sa ${BOARDS[correct][0].toLowerCase()} na board (${BOARDS[correct][1].toLowerCase()}).`;
+  } else {
+    correct=it[2]; why=esc(it[3]);
+    const n=parseFloat(it[1].replace("−","-"));
+    prompt=`<span class="eyebrow">${esc(it[0])}</span><span class="temp ${n<=5?"cold":n>=60?"hot":""}">${esc(it[1])}</span>`;
+    choices=`<div class="g-choices two">${[["safe","Ligtas"],["danger","Danger zone"]].map(([v,lb])=>{ const c=answered?(v===correct?"is-right":v===st.pick?"is-wrong":""):"";
+      return `<button class="g-choice big ${c}" data-act="pick" data-g="${key}" data-v="${v}" ${answered?"disabled":""}>${lb}</button>`;}).join("")}</div>`;
+  }
+  box.innerHTML = `<div class="g-status"><span>Round <span class="num">${st.i+1}/8</span></span><span>Score <span class="num">${st.score}</span></span></div>
+    <div class="g-prompt">${prompt}</div>${choices}
+    ${answered?`<p class="explain ${st.pick===correct?"ok":"no"}"><b>${st.pick===correct?"Tama!":"Mali."}</b> ${why}</p>
+      <div><button class="btn" data-act="nextround" data-g="${key}">${st.i===7?"Tingnan ang resulta":"Susunod"}</button></div>`:""}`;
+}
+function finishGame(key, got){ commit(()=>{ S.games[key]=Math.max(S.games[key]||0,got); }); refreshSide(); }
+
+/* Hamon */
+function stopTimer(){ if(TIMER){ clearInterval(TIMER); TIMER=null; } }
+function startChallenge(){
+  const pool = TOPICS.flatMap(t=>t.quiz.map(q=>Object.assign({topic:t.title},q)));
+  CH = {phase:"play",qs:shuffle(pool).slice(0,CHAL_LEN),i:0,score:0,pick:null,left:CHAL_SECS};
+  renderChallenge(); runTimer();
+}
+function runTimer(){
+  stopTimer(); CH.left=CHAL_SECS; const t0=Date.now();
+  TIMER=setInterval(()=>{
+    CH.left = Math.max(0, CHAL_SECS-(Date.now()-t0)/1000);
+    const bar=$("#tbar"), num=$("#tnum");
+    if(bar){ bar.style.width=(CH.left/CHAL_SECS*100)+"%"; bar.parentElement.classList.toggle("low",CH.left<6); }
+    if(num) num.textContent=Math.ceil(CH.left)+"s";
+    if(CH.left<=0){ stopTimer(); CH.pick=-1; renderChallenge(); }
+  },200);
+}
+function renderChallenge(){
+  const app=$("#app");
+  if(CH.phase==="start"){
+    app.innerHTML = `<div class="narrow"><span class="eyebrow">Huling hamon</span><h1 style="font-size:clamp(2.2rem,5.4vw,3.2rem);font-weight:900">Rapid Round</h1>
+      <div class="block">
+        <ul class="rules"><li>${CHAL_LEN} random na tanong mula sa 13 aralin.</li><li>${CHAL_SECS} segundo bawat tanong. Mali kapag naubos ang oras.</li>
+        <li>10 XP bawat tamang sagot sa pinakamataas mong score.</li><li>Makakuha ng ${CHAL_BADGE} pataas para sa badge na <b>Rapid Round Champ</b>.</li></ul>
+        <p>Pinakamataas mo: <b class="num">${S.chal||0}/${CHAL_LEN}</b></p>
+        <p class="muted" style="font-size:.9rem">${S.chtries?`Bawat pag-ulit ay may bawas na ${CHAL_RETAKE_XP} XP; ang pinakamataas mong score ang bibilangin.`:`Puwedeng ulitin ang hamon, pero may bawas na ${CHAL_RETAKE_XP} XP sa bawat pag-ulit.`}</p>
+        <div><button class="btn" data-act="chstart">${S.chtries?`Simulan ulit (−${CHAL_RETAKE_XP} XP)`:"Simulan ang hamon"}</button></div></div></div>`;
+    return;
+  }
+  if(CH.phase==="end"){
+    const s=CH.score;
+    app.innerHTML = `<div class="narrow" style="text-align:center;align-items:center"><span class="eyebrow">Tapos ang hamon</span>
+      <span class="big-score num">${s}/${CHAL_LEN}</span>
+      <p style="font-size:1.1rem;max-width:46ch">${s>=CHAL_BADGE?"Napakahusay! Nakuha mo ang badge na Rapid Round Champ.":s>=6?"Magaling! Ilang tamang sagot pa para sa badge.":"Huwag sumuko. Balikan ang mga aralin at subukan ulit."}</p>
+      <p class="muted">Pinakamataas: <b class="num">${S.chal||0}/${CHAL_LEN}</b>${chRetakes()?` · Bawas dahil sa pag-ulit: <b class="num">−${chRetakes()*CHAL_RETAKE_XP} XP</b>`:""}</p>
+      <div class="btn-row" style="justify-content:center"><button class="btn" data-act="chstart">Maglaro ulit (−${CHAL_RETAKE_XP} XP)</button><a class="btn ghost" tabindex="0" role="link" data-go="badges">Tingnan ang badges</a></div></div>`;
+    return;
+  }
+  const q=CH.qs[CH.i], a=CH.pick, answered=a!=null;
+  app.innerHTML = `<div class="narrow">
+    <div class="g-status"><span>Tanong <span class="num">${CH.i+1}/${CHAL_LEN}</span></span><span>Score <span class="num">${CH.score}</span></span><span id="tnum" class="num">${Math.ceil(CH.left)}s</span></div>
+    <div class="timer ${CH.left<6?"low":""}"><i id="tbar" style="width:${CH.left/CHAL_SECS*100}%"></i></div>
+    <div class="block">
+      <span class="eyebrow">${esc(q.topic)}</span><p class="q-t" style="font-size:1.2rem">${esc(q.q)}</p>
+      <div class="opts">${q.o.map((o,oi)=>{ let c=""; if(answered) c = oi===q.a?"is-right":oi===a?"is-wrong":"dim";
+        return `<button class="opt ${c}" data-act="chans" data-o="${oi}" ${answered?"disabled":""}><span class="key">${"ABCD"[oi]}</span><span>${esc(o)}</span></button>`; }).join("")}</div>
+      ${answered?`<p class="explain ${a===q.a?"ok":"no"}"><b>${a===q.a?"Tama!":a===-1?"Ubos na ang oras.":"Mali."}</b> ${esc(q.e)}</p>
+        <div><button class="btn" data-act="chnext">${CH.i===CHAL_LEN-1?"Tingnan ang resulta":"Susunod na tanong"}</button></div>`:""}
+    </div></div>`;
+}
+
+/* Badges */
+let resetArmed = false;
+function renderBadges(){
+  const x=xp(), l=levelOf(x), all=earned(), allTopics=TOPICS.every(t=>badgeOn(t.id)), champ=(S.chal||0)>=CHAL_BADGE, cert=allTopics&&champ;
+  const today = new Date().toLocaleDateString("fil-PH",{year:"numeric",month:"long",day:"numeric"});
+  $("#app").innerHTML = `
+  <div class="section-head" style="margin-top:0"><div><span class="eyebrow">Ranggo mo sa kusina</span><h2 style="font-size:clamp(1.8rem,4vw,2.5rem)">${esc(l.name)} · <span class="num">${x} XP</span></h2></div>
+    <p>${l.next?`${l.next-x} XP pa para maging ${esc(l.nextName)}`:"Pinakamataas na ranggo!"}</p></div>
+  <div class="ladder">${LEVELS.map((v,k)=>`<div class="rung ${k<l.i?"on":k===l.i?"now":""}"><b>${v[1]}</b><span>${v[0]} XP</span></div>`).join("")}</div>
+
+  <div class="section-head"><h2>Badges</h2><p>${all.length} sa 14 ang nakuha</p></div>
+  <div class="badges">
+    ${TOPICS.map(t=>{const on=badgeOn(t.id);return `<a class="badge ${on?"":"locked"}" tabindex="0" role="link" data-go="topic-${t.id}">${ico(t)}<b>${esc(t.badge)}</b><small>${on?esc(t.title):"Ipasa ang quiz sa Aralin "+t.n}</small></a>`}).join("")}
+    <a class="badge ${champ?"":"locked"}" tabindex="0" role="link" data-go="challenge"><span class="ico" style="--c:var(--gold)">${svg("star",true)}</span><b>Rapid Round Champ</b><small>${champ?"Huling hamon":`Makakuha ng ${CHAL_BADGE}+ sa Rapid Round`}</small></a>
+  </div>
+
+  <div class="section-head"><h2>Sertipiko</h2><p>${cert?"Bukas na! Awtomatiko rin itong ipinapadala sa Gmail mo bilang PDF.":"Kunin ang lahat ng 14 na badge para mabuksan."}</p></div>
+  <div class="cert ${cert?"":"locked"}">
+    <span class="eyebrow">${cert?"Sertipiko ng pagkumpleto":"Naka-lock pa"}</span>
+    <h2>Food Safety Quest</h2>
+    <p class="muted">Ipinagkakaloob kay</p>
+    <span class="who" id="certname">${esc(S.name||"Iyong Pangalan")}</span>
+    <p style="max-width:52ch" class="muted">sa pagtatapos ng 13 aralin sa food safety at ng Rapid Round, at sa pag-abot sa ranggong <b style="color:var(--ink)">${esc(l.name)}</b>.</p>
+    <p class="num muted" style="font-size:.88rem">${cert?today:`${TOPICS.filter(t=>badgeOn(t.id)).length}/13 badge ng aralin · Rapid Round ${champ?"✓":"hindi pa"}`}</p>
+    <div class="field"><label for="nm">Pangalan sa sertipiko</label><input id="nm" maxlength="60" placeholder="Isulat ang buong pangalan" value="${esc(S.name||"")}"></div>
+    ${cert?certBox():""}
+  </div>
+  <div class="subrow"><span>Salamat sa pag-aaral! <b>Mag-subscribe sa YouTube channel</b> para sa iba pang video tungkol sa food safety.</span>${subBtn("Mag-subscribe sa YouTube")}</div>
+
+  <div class="section-head"><h2>Magsimula ulit</h2><p>Naka-save online sa Google account na <b style="display:inline;font-size:inherit">${esc(ME)}</b>. Awtomatikong lalabas ang progreso mo sa kahit anong device na naka-sign in ka sa Google.</p></div>
+  <div class="btn-row"><button class="btn ghost" data-act="logout">Mag-sign out</button><button class="btn ${resetArmed?"warn":"ghost"}" data-act="reset">${resetArmed?"I-click ulit para burahin lahat":"Burahin ang progreso ko"}</button></div>`;
+  $("#nm").addEventListener("input",e=>{ S.name=e.target.value.slice(0,60); save(); $("#certname").textContent=S.name||"Iyong Pangalan"; });
+}
+
+/* ---------- Events ---------- */
+const ACT = {
+  certsend(){ claimCert(true); },
+  logout(){ signOut(); },
+  read(b){ const id=b.dataset.t; commit(()=>{ S.read[id]=true; }); renderRead(id); refreshSide(); },
+  vsel(b){ VSEL[b.dataset.t]=+b.dataset.i; renderVideo(b.dataset.t); },
+  watched(b){ markWatched(b.dataset.t, b.dataset.v); },  ans(b){
+    const id=b.dataset.t, qi=+b.dataset.q, oi=+b.dataset.o, st=QZ[id], t=TMAP[id];
+    if(st.ans[qi]!=null) return; st.ans[qi]=oi;
+    if(st.ans.every(v=>v!=null)){ const sc=st.ans.filter((v,i)=>v===t.quiz[i].a).length; commit(()=>{ S.qtries=S.qtries||{}; S.qtries[id]=(S.qtries[id]||0)+1; if(S.quiz[id]==null||sc>S.quiz[id]) S.quiz[id]=sc; }); refreshSide(); }
+    renderQuiz(id);
+  },
+  retry(b){ const id=b.dataset.t; delete QZ[id]; renderQuiz(id); $("#quiz").scrollIntoView({behavior:"smooth",block:"start"}); },
+  pick(b){ const k=b.dataset.g, st=GS[k]; if(st.pick!=null) return; st.pick=b.dataset.v; const it=st.items[st.i]; if((k==="boards"?it[1]:it[2])===st.pick) st.score++; renderGame(k); },
+  nextround(b){ const k=b.dataset.g, st=GS[k]; if(st.i>=7){ st.done=true; finishGame(k, st.score*5); } else { st.i++; st.pick=null; } renderGame(k); },
+  place(b){
+    const k=b.dataset.g, st=GS[k], s=b.dataset.s, want=GAMES[k].steps[st.placed.length];
+    if(s===want){ st.placed.push(s); if(st.placed.length===GAMES[k].steps.length){ st.done=true; finishGame(k, orderXP(st)); } renderGame(k); }
+    else { st.miss++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); const m=$("#miss"); if(m) m.textContent=st.miss; }
+  },
+  replay(b){ const k=b.dataset.g; GS[k]=newGame(k); renderGame(k); },
+  chstart(){ startChallenge(); },
+  chans(b){ if(CH.pick!=null) return; stopTimer(); CH.pick=+b.dataset.o; if(CH.pick===CH.qs[CH.i].a) CH.score++; renderChallenge(); },
+  chnext(){
+    if(CH.i>=CHAL_LEN-1){ CH.phase="end"; commit(()=>{ S.chtries=(S.chtries||0)+1; if(CH.score>(S.chal||0)) S.chal=CH.score; }); renderChallenge(); }
+    else { CH.i++; CH.pick=null; CH.left=CHAL_SECS; renderChallenge(); runTimer(); }
+  },
+  reset(){
+    if(!resetArmed){ resetArmed=true; renderBadges(); setTimeout(()=>{ if(resetArmed){ resetArmed=false; if(VIEW==="badges") renderBadges(); } },5000); return; }
+    resetArmed=false; S={read:{},quiz:{},games:{},watched:{},chal:0,name:""}; save();
+    Object.keys(QZ).forEach(k=>delete QZ[k]); Object.keys(GS).forEach(k=>delete GS[k]);
+    paintHeader(); renderBadges(); toast("Nabura na ang progreso");
+  }
+};
+/* Sariling paglipat ng pahina: gumagana kahit hinaharangan ng Google Sites ang #links. */
+function go(h){
+  HASH = h;
+  try{ if(location.hash.slice(1)!==h) history.pushState(null,"","#"+h); }catch(err){}
+  route();
+}
+window.addEventListener("keydown",e=>{ const a=e.target.closest && e.target.closest("[data-go]"); if(a && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); go(a.dataset.go); } });
+window.addEventListener("click",e=>{
+  const a=e.target.closest('[data-go]');
+  if(a){ e.preventDefault(); e.stopPropagation(); go(a.dataset.go); return; }
+  const b=e.target.closest("[data-act]"); if(b && ACT[b.dataset.act]) ACT[b.dataset.act](b);
+},true);
+window.addEventListener("hashchange",()=>{ HASH=location.hash.slice(1); route(); });
+window.addEventListener("popstate",()=>{ HASH=location.hash.slice(1); route(); });
+/* ---------- Online na pag-save gamit ang Google account (Apps Script + Google Sheet) ---------- */
+var API = "https://script.google.com/macros/s/AKfycbz_CUwkoATtIT6sI_rxn9GV96IHiZuTK28R9M72EdUCFZEeDIIZjWgFWQwY807L3_US/exec", CLIENT_ID = "892346692571-3hilv960fq5r2kjgcompdguerqtgn17f.apps.googleusercontent.com";
+var CLOUDRUN = { get run(){
+  var ok = null, fail = null, r = { withSuccessHandler(f){ ok=f; return r; }, withFailureHandler(f){ fail=f; return r; } };
+  ["gLogin","resume","saveProgress","claimCert","verifyCert"].forEach(fn=>{ r[fn] = function(){
+    var o=ok, f=fail, args=[].slice.call(arguments);
+    fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({fn:fn, args:args}), keepalive: fn==="saveProgress"})
+      .then(res=>res.json()).then(j=>{ if(j.ok){ o&&o(j.result); } else { f&&f(new Error(j.error)); } }).catch(e=>{ f&&f(e); });
+  }; });
+  return r;
+} };
+var SESS_KEY = "fsq-session-v1", ME = "", SESSION = "", NEEDLOGIN = true, SYNC = null, DIRTY = false, SAVING = false, ERRSHOWN = false, LOGGING = false, GSI_INIT = false;
+function fresh(){ return {read:{},quiz:{},games:{},watched:{},chal:0,name:""}; }
+function summary(){ const x=xp(); return {name:S.name||"", xp:x, level:levelOf(x).name, badges:TOPICS.filter(t=>badgeOn(t.id)).length,
+  done:TOPICS.filter(t=>done(t.id)).length, chal:S.chal||0, quiz:TOPICS.map(t=>t.n+":"+(S.quiz[t.id]==null?"-":S.quiz[t.id])).join("  ")}; }
+function cloudSave(){ if(!SESSION) return; DIRTY=true; clearTimeout(SYNC); SYNC=setTimeout(pushNow,1200); }
+function pushNow(){
+  if(!DIRTY || SAVING || !SESSION) return; DIRTY=false; SAVING=true;
+  CLOUDRUN.run
+    .withSuccessHandler(()=>{ SAVING=false; ERRSHOWN=false; if(DIRTY) pushNow(); else maybeClaim(); })
+    .withFailureHandler(err=>{ SAVING=false;
+      if(/BAD_SESSION/.test(err && err.message)){ toast("Mag-sign in ulit para ma-save ang progreso mo."); signOut(true); return; }
+      DIRTY=true; if(!ERRSHOWN){ ERRSHOWN=true; toast("Hindi ma-save online ngayon. Susubukan ulit…"); } clearTimeout(SYNC); SYNC=setTimeout(pushNow,8000); })
+    .saveProgress(SESSION, JSON.stringify(S), summary());
+}
+window.addEventListener("pagehide", pushNow);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") pushNow(); });
+
+function loadingScreen(t){ $("#app").innerHTML='<div class="narrow" style="padding:80px 0;text-align:center"><p class="muted" style="font-weight:700">'+t+'</p></div>'; }
+function applyLogin(r, isNew){
+  LOGGING=false; ME=r.email; SESSION=r.session; NEEDLOGIN=false;
+  try{ localStorage.setItem(SESS_KEY, SESSION); }catch(e){}
+  S = fresh(); if(r.data){ try{ S = Object.assign(S, JSON.parse(r.data)); }catch(e){} }
+  if(!S.name) S.name = r.name && r.name.indexOf("@")<0 ? r.name : "";
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  if(r.created) cloudSave();
+  if(isNew) toast(r.created ? "Maligayang pagdating, "+r.name+"!" : "Maligayang pagbabalik, "+(S.name||r.name)+"!");
+  paintHeader(); route(); maybeClaim();
+}
+function gsiReady(cb){ (function w(){ if(window.google && google.accounts && google.accounts.id) cb(); else setTimeout(w,100); })(); }
+function onCredential(resp){
+  LOGGING=true; loadingScreen("Nagsa-sign in…");
+  CLOUDRUN.run.withSuccessHandler(r=>applyLogin(r,true))
+    .withFailureHandler(()=>{ LOGGING=false; renderLogin("Hindi makapag-sign in. Subukan ulit."); })
+    .gLogin(resp.credential);
+}
+function renderLogin(msg){
+  if(LOGGING) return loadingScreen("Nagsa-sign in…");
+  $("#shell").classList.remove("with-side");
+  document.querySelectorAll("[data-nav]").forEach(a=>a.removeAttribute("aria-current"));
+  $("#app").innerHTML = `<div class="narrow" style="max-width:480px;padding:28px 0">
+    <span class="eyebrow">Food Safety Quest</span>
+    <h1 style="font-size:clamp(2rem,6vw,2.6rem);font-weight:900;line-height:1.1">Mag-sign in gamit ang Google account mo</h1>
+    <p class="muted">Isang pindot lang. Mase-save ang progreso mo sa Google account mo, kaya itutuloy mo ito sa kahit anong device. Sa susunod mong pagbisita, awtomatiko ka nang naka-sign in.</p>
+    ${msg?`<div class="lock-note" style="margin:0 0 14px"><div><b>${esc(msg)}</b></div></div>`:""}
+    <div id="gbtn" style="min-height:44px;margin:18px 0"></div>
+    <p class="muted" style="font-size:.88rem">Pangalan at email lang ang makikita ng guro mo. Hindi namin makikita ang password mo.</p>
+  </div>`;
+  window.scrollTo(0,0);
+  gsiReady(()=>{
+    if(!GSI_INIT){ GSI_INIT=true; google.accounts.id.initialize({client_id:CLIENT_ID, callback:onCredential, auto_select:true, cancel_on_tap_outside:false, use_fedcm_for_prompt:true}); }
+    const b=$("#gbtn"); if(!b) return;
+    google.accounts.id.renderButton(b, {theme:"filled_blue", size:"large", shape:"pill", text:"continue_with", locale:"fil"});
+    google.accounts.id.prompt();
+  });
+}
+function signOut(keepAuto){
+  pushNow(); ME=""; SESSION="";
+  try{ localStorage.removeItem(SESS_KEY); localStorage.removeItem(KEY); }catch(e){}
+  if(!keepAuto && window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  S = fresh(); NEEDLOGIN = true; paintHeader(); go("home");
+}
+function boot(){
+  const qc = new URLSearchParams(location.search).get("cert"); if(qc){ renderVerify(qc); return; }
+  let sess=""; try{ sess=localStorage.getItem(SESS_KEY)||""; }catch(e){}
+  if(!sess){ route(); return; }
+  loadingScreen("Nilo-load ang progreso mo…");
+  CLOUDRUN.run.withSuccessHandler(r=>applyLogin(r,false))
+    .withFailureHandler(err=>{
+      if(/BAD_SESSION/.test(err && err.message)){ try{ localStorage.removeItem(SESS_KEY); }catch(e){} route(); }
+      else renderLogin("Hindi maka-connect. Tingnan ang internet mo at i-refresh ang page.");
+    })
+    .resume(sess);
+}
+/* ---------- Sertipiko: serial number + PDF sa Gmail (inserted by build.js) ---------- */
+var CLAIMING = false, CLAIM_RETRY = 0;
+function certEligible(){ return TOPICS.every(t=>badgeOn(t.id)) && (S.chal||0)>=CHAL_BADGE; }
+function maybeClaim(){ if(SESSION && certEligible() && !(S.cert && S.cert.serial) && !CLAIMING) claimCert(false); }
+function fmtSent(iso){ try{ return new Date(iso).toLocaleString("fil-PH",{year:"numeric",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; } }
+function certBox(){
+  const c = S.cert || {};
+  const st = !c.serial ? (CLAIMING ? "Ginagawa ang sertipiko mo…" : "Ihahanda ang sertipiko mo…")
+    : c.sent ? "Naipadala na ang PDF sa <b>"+esc(c.email||ME)+"</b> ("+esc(fmtSent(c.sent))+"). Tingnan ang Gmail mo (pati ang Spam)."
+    : c.note==="MAIL_QUOTA" ? "Na-issue na ang serial mo. Ipapadala ang PDF sa Gmail mo sa loob ng 24 oras."
+    : "Hindi pa naipadala ang PDF. Pindutin ang \"Ipadala ulit sa Gmail\".";
+  return `<div id="certbox" style="margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--soft);width:100%;max-width:520px;text-align:left">
+    <p style="margin:0 0 6px"><span class="muted">Serial No.:</span> <b class="num" style="font-size:1.1rem;letter-spacing:.5px">${c.serial?esc(c.serial):"—"}</b></p>
+    ${c.serial&&c.maxXp?`<p style="margin:0 0 6px"><span class="muted">Puntos:</span> <b class="num" style="font-size:1.1rem">${c.score} / 100</b> <span class="muted num" style="font-size:.88rem">(${c.xp} sa ${c.maxXp} XP)</span></p>`:""}
+    <p class="muted" style="margin:0 0 10px;font-size:.92rem">${st}</p>
+    ${c.serial?`<div class="btn-row"><button class="btn" data-act="certsend" ${CLAIMING?"disabled":""}>Ipadala ulit sa Gmail</button><a class="btn ghost" href="?cert=${encodeURIComponent(c.serial)}" target="_blank" rel="noopener">I-verify</a></div>
+    <p class="muted" style="margin:10px 0 0;font-size:.85rem">May mali sa pangalan? Ayusin ito sa itaas, saka pindutin ang "Ipadala ulit sa Gmail". Pareho pa rin ang serial number mo.</p>`:""}
+  </div>`;
+}
+function paintCert(){ const b=document.getElementById("certbox"); if(b) b.outerHTML = certBox(); }
+function claimCert(resend){
+  if(!SESSION || CLAIMING) return; CLAIMING=true; paintCert();
+  pushNow();
+  CLOUDRUN.run
+    .withSuccessHandler(r=>{ CLAIMING=false; CLAIM_RETRY=0; S.cert=r; save(); paintCert();
+      if(r.mailed) toast("Naipadala na ang sertipiko sa "+r.email+"!");
+      else if(r.note==="WAIT") toast("Sandali lang bago magpadala ulit.");
+      else if(r.note==="MAX_SENDS") toast("Naabot na ang limit ng pagpapadala ng sertipiko.");
+      else if(r.note==="MAIL_QUOTA") toast("Ipapadala ang sertipiko sa Gmail mo sa loob ng 24 oras.");
+      else if(r.note==="MAIL_FAIL") toast("Hindi naipadala ang email. Subukan ulit mamaya."); })
+    .withFailureHandler(err=>{ CLAIMING=false; paintCert();
+      if(/NOT_DONE/.test(err && err.message) && CLAIM_RETRY++ < 3){ setTimeout(()=>claimCert(resend), 4000); return; }
+      if(resend) toast("Hindi maipadala ngayon. Subukan ulit mamaya."); })
+    .claimCert(SESSION, S.name||"", !!resend);
+}
+function renderVerify(serial){
+  loadingScreen("Tinitingnan ang sertipiko…");
+  const box = (ok, html) => `<div class="narrow" style="max-width:560px;padding:28px 0">
+    <span class="eyebrow">Food Safety Quest · Pag-verify ng sertipiko</span>
+    <div class="cert ${ok?"":"locked"}" style="margin-top:14px">${html}</div>
+    <p style="margin-top:18px"><a class="btn ghost" href="./">Pumunta sa Food Safety Quest</a></p></div>`;
+  CLOUDRUN.run
+    .withSuccessHandler(r=>{ $("#app").innerHTML = r.valid
+      ? box(true, `<span class="eyebrow">✔ Tunay na sertipiko</span><h2>Food Safety Quest</h2><p class="muted">Ipinagkaloob kay</p><span class="who">${esc(r.name)}</span>
+          <p class="muted">Natapos ang 13 aralin at ang Rapid Round noong <b style="color:var(--ink)">${esc(r.date)}</b>.</p>${r.maxXp?`<p class="num" style="font-size:1.4rem;margin:4px 0"><b>Puntos: ${r.score} / 100</b> <span class="muted" style="font-size:.9rem">(${r.xp} sa ${r.maxXp} XP)</span></p>`:""}<p class="num"><b>Serial No.: ${esc(r.serial)}</b></p>`)
+      : box(false, `<span class="eyebrow">✖ Hindi makita</span><h2>Walang sertipikong may ganitong serial</h2><p class="num muted">${esc(serial)}</p><p class="muted">Tiyaking tama ang pagkakasulat ng serial number.</p>`); })
+    .withFailureHandler(()=>{ $("#app").innerHTML = box(false, '<h2>Hindi maka-connect</h2><p class="muted">Subukan ulit mamaya.</p>'); })
+    .verifyCert(serial);
+}
+boot();
+</script>
+</body>
+</html>
